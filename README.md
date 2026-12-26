@@ -100,24 +100,21 @@ The earlier `config/blissgems.properties` is no longer read.
 - [x] Click abilities and offhand swapping
 - [x] Gem protection (drop, storage, death, one-gem limit)
 - [x] First gem, `/bliss smp start`, energy bottle and withdraw, upgrader, trader
-- [ ] Astra, Fire (code written, needs in-game testing)
-- [ ] Life (code written, needs in-game testing)
-- [ ] Flux
-- [ ] Strength (code written, needs in-game testing)
-- [ ] Speed, Wealth (code written, needs in-game testing)
-- [ ] Gold
-- [x] Gems are nautilus shells, item owners
-- [ ] Puff enchants, sculk immunity, landing effects
+- [x] Astra, Fire
+- [x] Life
+- [x] Flux
+- [x] Strength
+- [x] Speed, Wealth
+- [ ] Gold Gem
 - [x] Recipes, combat rules, auto-enchants, enchant limits, ability rebinding
-- [ ] Repair Kit, Revive Beacon, Prismatic Edge (code written, needs in-game testing)
-- [ ] Spawn Beacon, Restoration Book (simple animation), Tempered Mace (needs in-game testing)
-- [x] Mace villagers, villager souls, Wealth discount (needs testing)
-- [x] Ritual animations: first gem, reroll, Restoration, Revive Beacon (needs testing)
-- [x] Stats, achievements, most remaining commands (needs testing)
-- [x] /bliss player and admin screens, including the config editor (needs testing)
-- [x] /news, /fixhearts, /fixedhearts (needs testing)
+- [x] Repair Kit, Revive Beacon, Prismatic Edge
+- [x] Spawn Beacon, Restoration Book (simple animation), Tempered Mace
+- [ ] Mace villagers, villager souls, Wealth discount
+- [x] Ritual animations: first gem, reroll, Restoration, Revive Beacon
+- [x] Stats, achievements, most remaining commands
+- [x] /bliss player and admin screens, including the config editor
+- [x] /news, /fixhearts, /fixedhearts
 - [ ] Gold commands (they need the Gold gem), regions
-- [ ] BlissMythics
 
 ## Credits and license
 
