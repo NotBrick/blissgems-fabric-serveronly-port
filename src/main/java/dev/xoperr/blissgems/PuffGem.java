@@ -23,7 +23,11 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-final class PuffGem {
+final class PuffGem extends Gem {
+    PuffGem() {
+        super("puff");
+    }
+
     private static final DustParticleOptions WHITE_DUST = new DustParticleOptions(0xFFFFFF, 1.5f);
     // Looked up by id: the SoundEvents field name differs from the sound's id.
     private static final SoundEvent WIND_BURST =
@@ -33,14 +37,16 @@ final class PuffGem {
     private static final Set<UUID> FLIGHT_GRANTED = new HashSet<>();
     private static final Set<UUID> FALL_IMMUNE = new HashSet<>();
 
-    static void clear() {
+    @Override
+    void stop(net.minecraft.server.MinecraftServer server) {
         JUMPS.clear();
         FLIGHT_GRANTED.clear();
         FALL_IMMUNE.clear();
     }
 
     /** Flight is saved with the player, so take ours back before they leave. */
-    static void leave(ServerPlayer player) {
+    @Override
+    void leave(ServerPlayer player) {
         UUID id = player.getUUID();
         JUMPS.remove(id);
         FALL_IMMUNE.remove(id);
@@ -49,23 +55,15 @@ final class PuffGem {
         }
     }
 
-    private static int heldTier(ServerPlayer player) {
-        int tier = GemItems.puffTier(player.getOffhandItem());
-        return tier > 0 ? tier : GemItems.puffTier(player.getMainHandItem());
-    }
-
-    private static boolean passivesActive(ServerPlayer player) {
-        return heldTier(player) > 0 && PlayerData.energy(player) >= 1;
-    }
-
     /** Double jump: the client asks to start flying, we turn that into a jump. */
-    static void tick(ServerPlayer player) {
+    @Override
+    void tick(ServerPlayer player) {
         UUID id = player.getUUID();
         if (player.isCreative() || player.isSpectator()) {
             FLIGHT_GRANTED.remove(id);
             return;
         }
-        if (!passivesActive(player)) {
+        if (!active(player)) {
             JUMPS.remove(id);
             if (FLIGHT_GRANTED.remove(id)) {
                 setFlight(player, false);
@@ -83,7 +81,7 @@ final class PuffGem {
         }
     }
 
-    private static void jump(ServerPlayer player) {
+    private void jump(ServerPlayer player) {
         UUID id = player.getUUID();
         int remaining = JUMPS.getOrDefault(id, 0);
         FLIGHT_GRANTED.remove(id);
@@ -92,14 +90,15 @@ final class PuffGem {
             return;
         }
         JUMPS.put(id, remaining - 1);
-        double velocity = Settings.getDouble("puff.tier" + heldTier(player) + ".double-jump-velocity");
+        double velocity = Config.getDouble("passives.puff.tier" + tier(player) + ".double-jump-velocity",
+                tier(player) == 2 ? 0.8 : 0.6);
         Vec3 motion = player.getDeltaMovement();
         push(player, new Vec3(motion.x, velocity, motion.z));
         particles(player, ParticleTypes.CLOUD, 20, 0.3, 0.1, 0.05);
         sound(player, SoundEvents.BREEZE_SHOOT, 0.5f, 1.5f);
         if (remaining > 1) {
             Scheduler.later(2, () -> {
-                if (!player.onGround() && passivesActive(player) && !player.getAbilities().mayfly) {
+                if (!player.onGround() && active(player) && !player.getAbilities().mayfly) {
                     FLIGHT_GRANTED.add(id);
                     setFlight(player, true);
                 }
@@ -113,21 +112,27 @@ final class PuffGem {
         player.onUpdateAbilities();
     }
 
-    static boolean cancelsDamage(ServerPlayer player, DamageSource source) {
+    @Override
+    boolean cancelsDamage(ServerPlayer player, DamageSource source, float amount) {
         if (!source.is(DamageTypeTags.IS_FALL)) {
             return false;
         }
-        return FALL_IMMUNE.remove(player.getUUID()) || passivesActive(player);
+        return FALL_IMMUNE.remove(player.getUUID()) || active(player);
     }
 
-    static void onHit(ServerPlayer attacker, ServerPlayer victim) {
+    @Override
+    void onHit(ServerPlayer attacker, LivingEntity target) {
+        if (!(target instanceof ServerPlayer victim)) {
+            return;
+        }
         int tier = GemItems.puffTier(attacker.getMainHandItem());
         if (tier == 0 || PlayerData.trusts(attacker, victim) || PlayerData.energy(attacker) < 1
                 || !Abilities.ready(attacker, "puff-launch")) {
             return;
         }
-        PlayerData.startCooldown(attacker, "puff-launch");
-        push(victim, new Vec3(0, Settings.getDouble("puff.tier" + tier + ".launch-velocity"), 0));
+        Abilities.used(attacker, "puff-launch");
+        push(victim, new Vec3(0, Config.getDouble("passives.puff.tier" + tier + ".launch-velocity",
+                tier == 2 ? 4.5 : 3.5), 0));
         sound(victim, WIND_BURST, 1.0f, 0.8f);
         particles(victim, ParticleTypes.CLOUD, 30, 0.5, 0.5, 0.1);
         Abilities.tell(victim, "\u00a7b\u00a7oYou've been launched into the sky!");
@@ -141,7 +146,8 @@ final class PuffGem {
         });
     }
 
-    static void use(ServerPlayer player, int tier, Abilities.Slot slot) {
+    @Override
+    void use(ServerPlayer player, int tier, Abilities.Slot slot) {
         if (slot != Abilities.Slot.PRIMARY && tier < 2) {
             Abilities.tell(player, "\u00a7c\u00a7oThis ability requires Tier 2!");
             return;
@@ -151,19 +157,20 @@ final class PuffGem {
             case SECONDARY -> breezyBash(player);
             case TERTIARY -> groupBash(player);
             case QUATERNARY -> updraft(player);
+            default -> { }
         }
     }
 
     private static void dash(ServerPlayer player) {
-        if (!Abilities.ready(player, "puff-dash")) {
+        if (!Abilities.canUse(player, "puff-dash")) {
             return;
         }
         Vec3 look = player.getLookAngle();
-        double power = Settings.getDouble("puff.dash.power");
-        push(player, new Vec3(look.x, Settings.getDouble("puff.dash.vertical"), look.z).scale(power));
+        double power = Config.getDouble("abilities.puff-dash.power", 3.2);
+        push(player, new Vec3(look.x, Config.getDouble("abilities.puff-dash.vertical", 0.18), look.z).scale(power));
         Scheduler.later(5, () -> {
             ServerLevel level = (ServerLevel) player.level();
-            float damage = (float) Settings.getDouble("puff.dash.damage");
+            float damage = (float) Config.getDouble("abilities.damage.puff-dash", 2.0);
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
                     player.getBoundingBox().inflate(2.5, 2.0, 2.5), entity -> entity != player)) {
                 if (target instanceof ServerPlayer other && PlayerData.trusts(player, other)) {
@@ -175,11 +182,11 @@ final class PuffGem {
         sound(player, SoundEvents.BREEZE_SHOOT, 1.0f, 1.5f);
         particles(player, WHITE_DUST, 30, 0.5, 0.5, 0.0);
         particles(player, ParticleTypes.CLOUD, 20, 0.5, 0.5, 0.1);
-        PlayerData.startCooldown(player, "puff-dash");
+        Abilities.used(player, "puff-dash");
     }
 
     private static void breezyBash(ServerPlayer player) {
-        if (!Abilities.ready(player, "puff-breezy-bash")) {
+        if (!Abilities.canUse(player, "puff-breezy-bash")) {
             return;
         }
         Vec3 motion = player.getDeltaMovement();
@@ -190,7 +197,7 @@ final class PuffGem {
         UUID id = player.getUUID();
         FALL_IMMUNE.add(id);
         Scheduler.later(200, () -> FALL_IMMUNE.remove(id));
-        PlayerData.startCooldown(player, "puff-breezy-bash");
+        Abilities.used(player, "puff-breezy-bash");
     }
 
     private static List<ServerPlayer> enemiesWithin(ServerPlayer player, double radius) {
@@ -200,11 +207,11 @@ final class PuffGem {
     }
 
     private static void updraft(ServerPlayer player) {
-        if (!Abilities.ready(player, "puff-updraft")) {
+        if (!Abilities.canUse(player, "puff-updraft")) {
             return;
         }
-        double velocity = Settings.getDouble("puff.updraft.velocity");
-        for (ServerPlayer target : enemiesWithin(player, Settings.getDouble("puff.updraft.radius"))) {
+        double velocity = Config.getDouble("abilities.puff-updraft.launch-velocity", 3.2);
+        for (ServerPlayer target : enemiesWithin(player, Config.getDouble("abilities.puff-updraft.radius", 6.0))) {
             push(target, new Vec3(0, velocity, 0));
             sound(target, WIND_BURST, 1.0f, 0.8f);
             particles(target, ParticleTypes.CLOUD, 30, 0.5, 0.5, 0.1);
@@ -213,15 +220,15 @@ final class PuffGem {
         particles(player, WHITE_DUST, 60, 2.0, 1.0, 0.0);
         particles(player, ParticleTypes.GUST, 20, 2.0, 0.5, 0.0);
         sound(player, SoundEvents.BREEZE_JUMP, 1.0f, 0.7f);
-        PlayerData.startCooldown(player, "puff-updraft");
+        Abilities.used(player, "puff-updraft");
     }
 
     private static void groupBash(ServerPlayer player) {
-        if (!Abilities.ready(player, "puff-group-bash")) {
+        if (!Abilities.canUse(player, "puff-group-bash")) {
             return;
         }
-        double knockback = Settings.getDouble("puff.group-bash.knockback");
-        for (ServerPlayer target : enemiesWithin(player, Settings.getDouble("puff.group-bash.radius"))) {
+        double knockback = Config.getDouble("abilities.puff-group-bash.knockback", 2.5);
+        for (ServerPlayer target : enemiesWithin(player, Config.getDouble("abilities.puff-group-bash.radius", 10.0))) {
             Vec3 away = target.position().subtract(player.position());
             if (away.lengthSqr() < 0.01) {
                 away = new Vec3(1, 0, 0);
@@ -233,7 +240,7 @@ final class PuffGem {
         particles(player, WHITE_DUST, 60, 2.0, 1.0, 0.0);
         particles(player, ParticleTypes.CLOUD, 50, 2.0, 0.5, 0.1);
         sound(player, WIND_BURST, 1.0f, 0.8f);
-        PlayerData.startCooldown(player, "puff-group-bash");
+        Abilities.used(player, "puff-group-bash");
     }
 
     private static void push(ServerPlayer player, Vec3 velocity) {

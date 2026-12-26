@@ -57,6 +57,50 @@ final class GemItems {
         return stack;
     }
 
+    /** "puff_gem_t2" gives "puff". */
+    static String type(String id) {
+        int end = id.indexOf("_gem_t");
+        return end < 0 ? "" : id.substring(0, end);
+    }
+
+    static String displayName(String type) {
+        return Character.toUpperCase(type.charAt(0)) + type.substring(1) + " Gem";
+    }
+
+    /** Swaps the gem the player is using for another one, in the same slot. */
+    static boolean replace(ServerPlayer player, String newId) {
+        String current = activeGem(player);
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (!current.isEmpty() && idOf(player.getInventory().getItem(i)).equals(current)) {
+                ItemStack next = create(newId, PlayerData.energy(player));
+                if (next.isEmpty()) {
+                    return false;
+                }
+                player.getInventory().setItem(i, next);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The item in data pack recipe form, or null if the id is unknown. */
+    static Map<String, Object> recipeResult(String id) {
+        Definition def = definitions.get(id);
+        if (def == null) {
+            return null;
+        }
+        Map<String, Object> components = new LinkedHashMap<>();
+        components.put("minecraft:custom_data", Map.of(ID_KEY, id));
+        components.put("minecraft:custom_name", Map.of("text", def.name(), "italic", false));
+        components.put("minecraft:custom_model_data", Map.of("floats", List.of(def.model())));
+        components.put("minecraft:lore",
+                def.lore().stream().map(line -> Map.of("text", line, "italic", false)).toList());
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("id", "minecraft:" + def.item());
+        result.put("components", components);
+        return result;
+    }
+
     static String idOf(ItemStack stack) {
         // Most stacks have no custom data: skip the tag copy for those.
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
@@ -73,13 +117,13 @@ final class GemItems {
         return id.contains("_gem_t");
     }
 
-    /** The gem the player is using: offhand first, then main hand, then the rest of the inventory. */
+    /** The gem the player is using: main hand first, then offhand, then the rest of the inventory. */
     static String activeGem(ServerPlayer player) {
-        String id = idOf(player.getOffhandItem());
+        String id = idOf(player.getMainHandItem());
         if (isGem(id)) {
             return id;
         }
-        id = idOf(player.getMainHandItem());
+        id = idOf(player.getOffhandItem());
         if (isGem(id)) {
             return id;
         }

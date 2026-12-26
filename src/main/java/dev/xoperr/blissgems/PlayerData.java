@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -22,10 +23,17 @@ final class PlayerData {
         Integer energy;
         Map<String, Long> cooldowns = new HashMap<>();
         Set<UUID> trusted = new HashSet<>();
+        Boolean clickActivation;
+        Map<String, String> bindings;
+        boolean receivedFirstGem;
+        List<String> stashedGems;
+        /** Small per-feature values that must survive a restart. */
+        Map<String, String> extra = new HashMap<>();
     }
 
     private static final class Store {
         Map<UUID, Entry> players = new HashMap<>();
+        boolean smpStarted;
     }
 
     private static Store store = new Store();
@@ -78,11 +86,11 @@ final class PlayerData {
 
     static int energy(ServerPlayer player) {
         Integer value = entry(player).energy;
-        return value != null ? value : Settings.getInt("energy.starting");
+        return value != null ? value : Config.getInt("energy.starting-energy", 10);
     }
 
     static void setEnergy(ServerPlayer player, int value) {
-        entry(player).energy = Math.max(0, Math.min(Settings.getInt("energy.max"), value));
+        entry(player).energy = Math.max(0, Math.min(Config.getInt("energy.max-energy", 10), value));
         dirty = true;
         GemItems.refresh(player);
         Network.sendGemData(player);
@@ -98,7 +106,81 @@ final class PlayerData {
     }
 
     static void startCooldown(ServerPlayer player, String key) {
-        entry(player).cooldowns.put(key, System.currentTimeMillis() + Settings.getInt("cooldown." + key) * 1000L);
+        entry(player).cooldowns.put(key, System.currentTimeMillis() + Config.getInt("abilities.cooldowns." + key, 10) * 1000L);
+        dirty = true;
+    }
+
+    static String extra(ServerPlayer player, String key) {
+        return entry(player).extra.get(key);
+    }
+
+    static void setExtra(ServerPlayer player, String key, String value) {
+        if (value == null) {
+            entry(player).extra.remove(key);
+        } else {
+            entry(player).extra.put(key, value);
+        }
+        dirty = true;
+    }
+
+    static void clearCooldowns(ServerPlayer player) {
+        entry(player).cooldowns.clear();
+        dirty = true;
+    }
+
+    /** On unless the player turned it off, as in the plugin. */
+    static boolean clickActivation(ServerPlayer player) {
+        return !Boolean.FALSE.equals(entry(player).clickActivation);
+    }
+
+    static boolean toggleClickActivation(ServerPlayer player) {
+        boolean enabled = !clickActivation(player);
+        entry(player).clickActivation = enabled;
+        dirty = true;
+        return enabled;
+    }
+
+    static boolean smpStarted() {
+        return store.smpStarted || Config.getBoolean("smp.started", false);
+    }
+
+    static void startSmp() {
+        store.smpStarted = true;
+        dirty = true;
+    }
+
+    static boolean receivedFirstGem(ServerPlayer player) {
+        return entry(player).receivedFirstGem;
+    }
+
+    static void markFirstGem(ServerPlayer player) {
+        entry(player).receivedFirstGem = true;
+        dirty = true;
+    }
+
+    /** Written to disk at once, so a crash on the death screen cannot lose the gem. */
+    static void stashGems(ServerPlayer player, List<String> gems) {
+        entry(player).stashedGems = gems;
+        save();
+    }
+
+    static List<String> takeStashedGems(ServerPlayer player) {
+        List<String> gems = entry(player).stashedGems;
+        if (gems == null) {
+            return List.of();
+        }
+        entry(player).stashedGems = null;
+        dirty = true;
+        return gems;
+    }
+
+    /** Input to slot, or null while the player uses the config defaults. */
+    static Map<String, String> bindings(ServerPlayer player) {
+        return entry(player).bindings;
+    }
+
+    static void setBindings(ServerPlayer player, Map<String, String> bindings) {
+        entry(player).bindings = bindings;
         dirty = true;
     }
 
