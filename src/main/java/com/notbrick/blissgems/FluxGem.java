@@ -352,7 +352,7 @@ final class FluxGem extends Gem {
         Fx.effect(target, "slowness", seconds * 20, 3, false, true);
         Fx.effect(target, "mining_fatigue", seconds * 20, 1, false, true);
         Fx.effect(target, "weakness", seconds * 20, 0, false, true);
-        target.invulnerableTime = 0;
+        target.setInvulnerableTime(0);
         ServerLevel level = Fx.level(target);
         if (target instanceof ServerPlayer victim) {
             Stun.stun(victim, seconds);
