@@ -6,6 +6,7 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -58,8 +59,13 @@ final class PlayerData {
         if (file == null) {
             return;
         }
-        try (Writer out = Files.newBufferedWriter(file)) {
-            new Gson().toJson(store, out);
+        // Write a temporary file first so a crash mid-write cannot corrupt the data.
+        Path temp = file.resolveSibling("blissgems.json.tmp");
+        try {
+            try (Writer out = Files.newBufferedWriter(temp)) {
+                new Gson().toJson(store, out);
+            }
+            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
             dirty = false;
         } catch (IOException e) {
             BlissGems.LOG.warn("Could not save {}", file, e);

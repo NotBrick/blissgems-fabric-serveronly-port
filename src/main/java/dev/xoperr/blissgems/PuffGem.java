@@ -34,6 +34,16 @@ final class PuffGem {
         FALL_IMMUNE.clear();
     }
 
+    /** Flight is saved with the player, so take ours back before they leave. */
+    static void leave(ServerPlayer player) {
+        UUID id = player.getUUID();
+        JUMPS.remove(id);
+        FALL_IMMUNE.remove(id);
+        if (FLIGHT_GRANTED.remove(id) && !player.isCreative() && !player.isSpectator()) {
+            setFlight(player, false);
+        }
+    }
+
     private static int heldTier(ServerPlayer player) {
         int tier = GemItems.puffTier(player.getOffhandItem());
         return tier > 0 ? tier : GemItems.puffTier(player.getMainHandItem());

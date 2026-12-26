@@ -1,13 +1,13 @@
 package dev.xoperr.blissgems;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Comparator;
+import java.util.PriorityQueue;
 
 /** Runs tasks a number of server ticks later. */
 final class Scheduler {
     private record Task(long due, Runnable action) {}
 
-    private static final List<Task> TASKS = new ArrayList<>();
+    private static final PriorityQueue<Task> TASKS = new PriorityQueue<>(Comparator.comparingLong(Task::due));
     private static long now;
 
     static void later(int ticks, Runnable action) {
@@ -16,9 +16,9 @@ final class Scheduler {
 
     static void tick() {
         now++;
-        List<Task> due = TASKS.stream().filter(task -> task.due() <= now).toList();
-        TASKS.removeAll(due);
-        due.forEach(task -> task.action().run());
+        while (!TASKS.isEmpty() && TASKS.peek().due() <= now) {
+            TASKS.poll().action().run();
+        }
     }
 
     static void clear() {

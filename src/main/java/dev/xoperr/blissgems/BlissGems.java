@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +26,8 @@ public final class BlissGems implements ModInitializer {
             Scheduler.clear();
             PuffGem.clear();
         });
+
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> PuffGem.leave(handler.getPlayer()));
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Scheduler.tick();

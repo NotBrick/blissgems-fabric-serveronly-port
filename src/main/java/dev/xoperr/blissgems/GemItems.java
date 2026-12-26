@@ -58,8 +58,9 @@ final class GemItems {
     }
 
     static String idOf(ItemStack stack) {
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return tag.getStringOr(ID_KEY, "");
+        // Most stacks have no custom data: skip the tag copy for those.
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data == null ? "" : data.copyTag().getStringOr(ID_KEY, "");
     }
 
     /** Tier of the Puff gem in this stack, or 0. */
@@ -110,8 +111,13 @@ final class GemItems {
         if (gem) {
             model += energy <= 2 ? 0 : energy <= 5 ? 20 : energy <= 8 ? 30 : 40;
         }
-        stack.set(DataComponents.CUSTOM_MODEL_DATA,
-                new CustomModelData(List.of((float) model), List.of(), List.of(), List.of()));
+        CustomModelData modelData =
+                new CustomModelData(List.of((float) model), List.of(), List.of(), List.of());
+        // The model number changes with every energy step that changes the look or lore, except 6-10.
+        if (modelData.equals(stack.get(DataComponents.CUSTOM_MODEL_DATA)) && !(gem && energy > 5)) {
+            return;
+        }
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, modelData);
 
         List<Component> lore = new java.util.ArrayList<>(def.lore().stream().map(GemItems::text).toList());
         if (gem && energy > 5) {
