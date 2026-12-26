@@ -18,12 +18,12 @@ Players join with a vanilla client and the resource pack. No client mod.
 
 Click abilities are on by default. Toggle them with `/bliss toggle_click`. Clicks only count with the gem in your **main hand**.
 
-| Input | Puff ability | Tier |
+| Input | Tier |
 |---|---|---|
-| Right click | Dash | 1 |
-| Shift + right click | Breezy Bash | 2 |
-| Left click (air or block) | Group Bash | 2 |
-| Shift + left click (air or block) | Updraft | 2 |
+| Right click | 1 |
+| Shift + right click | 2 |
+| Left click (air or block) | 2 |
+| Shift + left click (air or block) | 2 |
 
 Hitting an entity never fires a left-click ability.
 
@@ -119,10 +119,6 @@ The earlier `config/blissgems.properties` is no longer read.
 - [ ] Gold commands (they need the Gold gem), regions
 - [ ] BlissMythics
 
-## Build
-
-Push to GitHub and download the `blissgems-fabric` artifact from **Actions**. Or run `gradle build` with JDK 25 and Gradle 9.9; the jar is in `build/libs/`.
-
 ## Credits and license
 
-BlissGems is by [ItzJustNett](https://github.com/ItzJustNett/blissgems). The original is **All Rights Reserved**, and this port keeps that license. Get the author's permission before redistributing it.
+BlissGems is by [ItzJustNett](https://github.com/ItzJustNett/blissgems). The original is **All Rights Reserved**. This is simply a recode of its paper version to work on fabric servers without requiring players to install a mod, hence much simpler for players to set up and use.
