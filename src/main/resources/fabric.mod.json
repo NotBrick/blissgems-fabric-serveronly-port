@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "blissgems",
+  "version": "${version}",
+  "name": "BlissGems",
+  "description": "Bliss SMP Gem System (server-side Fabric port)",
+  "authors": ["ItzJustNett"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.xoperr.blissgems.BlissGems"] },
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}
