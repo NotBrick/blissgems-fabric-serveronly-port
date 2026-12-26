@@ -1,7 +1,7 @@
 {
   "required": true,
-  "package": "dev.xoperr.blissgems.mixin",
+  "package": "com.notbrick.blissgems.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["AbstractContainerMenuMixin", "ItemEntityMixin", "AnvilMenuMixin", "EnchantmentMenuMixin", "LivingEntityMixin", "ServerGamePacketListenerMixin", "DisplayInvoker", "ItemDisplayInvoker"],
+  "mixins": ["AbstractContainerMenuMixin", "ItemEntityMixin", "AnvilMenuMixin", "EnchantmentMenuMixin", "LivingEntityMixin", "ServerGamePacketListenerMixin", "DisplayInvoker", "ItemDisplayInvoker", "TotemMixin", "VibrationMixin", "FurnaceResultMixin"],
   "injectors": { "defaultRequire": 1 }
 }

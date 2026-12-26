@@ -4,10 +4,10 @@
   "version": "${version}",
   "name": "BlissGems",
   "description": "Bliss SMP Gem System (server-side Fabric port)",
-  "authors": ["ItzJustNett"],
+  "authors": ["NotBrick"],
   "license": "All-Rights-Reserved",
   "environment": "*",
-  "entrypoints": { "main": ["dev.xoperr.blissgems.BlissGems"] },
+  "entrypoints": { "main": ["com.notbrick.blissgems.BlissGems"] },
   "mixins": ["blissgems.mixins.json"],
   "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
 }

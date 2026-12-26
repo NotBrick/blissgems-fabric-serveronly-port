@@ -1,0 +1,286 @@
+package com.notbrick.blissgems;
+
+import java.util.UUID;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.component.ItemLore;
+
+/** Custom items. Base item and custom_model_data numbers match the plugin, for the resource pack. */
+final class GemItems {
+    record Definition(String item, int model, String name, List<String> lore) {}
+
+    private static final String ID_KEY = "blissgems:item_id";
+    private static Map<String, Definition> definitions = new LinkedHashMap<>();
+
+    static void load() {
+        try (Reader in = new InputStreamReader(
+                GemItems.class.getResourceAsStream("/blissgems_items.json"), StandardCharsets.UTF_8)) {
+            definitions = new Gson().fromJson(in, new TypeToken<LinkedHashMap<String, Definition>>() {}.getType());
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not load blissgems_items.json", e);
+        }
+    }
+
+    static Set<String> ids() {
+        return definitions.keySet();
+    }
+
+    static ItemStack create(String id, int energy) {
+        Definition def = definitions.get(id);
+        if (def == null) {
+            return ItemStack.EMPTY;
+        }
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(def.item()));
+        ItemStack stack = new ItemStack(item);
+        CompoundTag tag = new CompoundTag();
+        tag.putString(ID_KEY, id);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        stack.set(DataComponents.CUSTOM_NAME, text(def.name()));
+        applyState(stack, id, def, energy);
+        return stack;
+    }
+
+    /** "puff_gem_t2" gives "puff". */
+    static String type(String id) {
+        int end = id.indexOf("_gem_t");
+        return end < 0 ? "" : id.substring(0, end);
+    }
+
+    static String displayName(String type) {
+        return Character.toUpperCase(type.charAt(0)) + type.substring(1) + " Gem";
+    }
+
+    /** Swaps the gem the player is using for another one, in the same slot. */
+    static boolean replace(ServerPlayer player, String newId) {
+        String current = activeGem(player);
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (!current.isEmpty() && idOf(player.getInventory().getItem(i)).equals(current)) {
+                ItemStack next = create(newId, PlayerData.energy(player));
+                if (next.isEmpty()) {
+                    return false;
+                }
+                player.getInventory().setItem(i, next);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The item in data pack recipe form, or null if the id is unknown. */
+    static Map<String, Object> recipeResult(String id) {
+        Definition def = definitions.get(id);
+        if (def == null) {
+            return null;
+        }
+        Map<String, Object> components = new LinkedHashMap<>();
+        components.put("minecraft:custom_data", Map.of(ID_KEY, id));
+        components.put("minecraft:custom_name", Map.of("text", def.name(), "italic", false));
+        components.put("minecraft:custom_model_data", Map.of("floats", List.of(def.model())));
+        components.put("minecraft:lore",
+                def.lore().stream().map(line -> Map.of("text", line, "italic", false)).toList());
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("id", "minecraft:" + def.item());
+        result.put("components", components);
+        return result;
+    }
+
+    static String idOf(ItemStack stack) {
+        // Most stacks have no custom data: skip the tag copy for those.
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data == null ? "" : data.copyTag().getStringOr(ID_KEY, "");
+    }
+
+    /** Tier of the Puff gem in this stack, or 0. */
+    static int puffTier(ItemStack stack) {
+        String id = idOf(stack);
+        return id.equals("puff_gem_t2") ? 2 : id.equals("puff_gem_t1") ? 1 : 0;
+    }
+
+    static boolean isGem(String id) {
+        return id.contains("_gem_t");
+    }
+
+    /** The gem the player is using: main hand first, then offhand, then the rest of the inventory. */
+    static String activeGem(ServerPlayer player) {
+        String id = idOf(player.getMainHandItem());
+        if (isGem(id)) {
+            return id;
+        }
+        id = idOf(player.getOffhandItem());
+        if (isGem(id)) {
+            return id;
+        }
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            id = idOf(player.getInventory().getItem(i));
+            if (isGem(id)) {
+                return id;
+            }
+        }
+        return "";
+    }
+
+    /** Updates gem textures and lore after energy changes. */
+    static void refresh(ServerPlayer player) {
+        int energy = PlayerData.energy(player);
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            String id = idOf(stack);
+            Definition def = definitions.get(id);
+            if (def != null && isGem(id)) {
+                // Gems made before they became nautilus shells are swapped in place.
+                if (!BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals(def.item())) {
+                    ItemStack converted = create(id, energy);
+                    String owner = Ownership.ownerName(stack);
+                    if (!owner.isEmpty()) {
+                        Ownership.copy(stack, converted);
+                    }
+                    player.getInventory().setItem(i, converted);
+                    continue;
+                }
+                applyState(stack, id, def, energy);
+            }
+        }
+    }
+
+    private static void applyState(ItemStack stack, String id, Definition def, int energy) {
+        boolean gem = isGem(id) && !id.startsWith("gold_gem");
+        int model = def.model();
+        if (gem) {
+            model += energy <= 2 ? 0 : energy <= 5 ? 20 : energy <= 8 ? 30 : 40;
+        }
+        CustomModelData modelData =
+                new CustomModelData(List.of((float) model), List.of(), List.of(), List.of());
+        // The model number changes with every energy step that changes the look or lore, except 6-10.
+        if (modelData.equals(stack.get(DataComponents.CUSTOM_MODEL_DATA)) && !(gem && energy > 5)) {
+            return;
+        }
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, modelData);
+
+        List<Component> lore = new java.util.ArrayList<>(def.lore().stream().map(GemItems::text).toList());
+        if (gem && energy > 5) {
+            lore.add(text(""));
+            lore.add(text("\u00a75\u272e \u00a7d\u00a7lPristine \u00a75+" + Math.min(5, energy - 5)));
+            stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        } else {
+            stack.remove(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+        }
+        Ownership.addLine(stack, lore);
+        stack.set(DataComponents.LORE, new ItemLore(lore));
+    }
+
+    /**
+     * Port of OraxenGemFixer: rebuilds this mod's items from their current definitions, including ones the Paper
+     * plugin made (their id is under PublicBukkitValues). Returns how many stacks changed.
+     */
+    static int fix(ServerPlayer player) {
+        int fixed = 0;
+        int energy = PlayerData.energy(player);
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+            if (data == null) {
+                continue;
+            }
+            CompoundTag tag = data.copyTag();
+            CompoundTag paper = tag.getCompoundOrEmpty("PublicBukkitValues").copy();
+            String id = tag.getStringOr(ID_KEY, paper.getStringOr(ID_KEY, ""));
+            Definition def = definitions.get(id);
+            // Villager souls carry their merchant in their data, which this cannot translate.
+            if (def == null || id.equals("villager_soul")) {
+                continue;
+            }
+            ItemStack fresh = create(id, energy);
+            fresh.setCount(stack.getCount());
+
+            tag.putString(ID_KEY, id);
+            UUID owner = null;
+            try {
+                owner = UUID.fromString(paper.getStringOr("blissgems:item_owner", ""));
+            } catch (IllegalArgumentException ignored) {
+                // No owner from the plugin.
+            }
+            if (owner != null && tag.getStringOr(Ownership.ID, "").isEmpty()) {
+                tag.putString(Ownership.ID, owner.toString());
+                String name = PlayerData.name(owner);
+                tag.putString(Ownership.NAME, name != null ? name : "unknown");
+            }
+            int maxCharges = Config.getInt("upgrader.charges", 3);
+            int charges = tag.getIntOr("blissgems:charges", id.equals("gem_upgrader") ? loreCharges(stack) : -1);
+            if (charges > 0) {
+                tag.putInt("blissgems:charges", charges);
+            }
+            // Drop the plugin's own keys, leaving anything other plugins stored.
+            for (String key : List.copyOf(paper.keySet())) {
+                if (key.startsWith("blissgems:")) {
+                    paper.remove(key);
+                }
+            }
+            if (paper.isEmpty()) {
+                tag.remove("PublicBukkitValues");
+            } else {
+                tag.put("PublicBukkitValues", paper);
+            }
+            fresh.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+
+            // Rebuild the lore now that the owner is known.
+            fresh.remove(DataComponents.CUSTOM_MODEL_DATA);
+            applyState(fresh, id, def, energy);
+            if (charges > 0 && charges < maxCharges) {
+                List<Component> lore = new java.util.ArrayList<>(
+                        fresh.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+                lore.add(text("\u00a77Charges: \u00a7e" + charges + "\u00a77/\u00a7e" + maxCharges));
+                fresh.set(DataComponents.LORE, new ItemLore(lore));
+            }
+            var enchantments = stack.get(DataComponents.ENCHANTMENTS);
+            if (enchantments != null && !enchantments.isEmpty()) {
+                fresh.set(DataComponents.ENCHANTMENTS, enchantments);
+            }
+            if (stack.getItem() == fresh.getItem()) {
+                if (stack.has(DataComponents.MAX_DAMAGE)) {
+                    fresh.set(DataComponents.MAX_DAMAGE, stack.get(DataComponents.MAX_DAMAGE));
+                }
+                if (stack.has(DataComponents.DAMAGE)) {
+                    fresh.set(DataComponents.DAMAGE, stack.get(DataComponents.DAMAGE));
+                }
+            }
+            if (!ItemStack.matches(stack, fresh)) {
+                player.getInventory().setItem(i, fresh);
+                fixed++;
+            }
+        }
+        return fixed;
+    }
+
+    /** The plugin kept upgrader charges only in the "Charges: 2/3" lore line. -1 if there is none. */
+    private static int loreCharges(ItemStack stack) {
+        for (Component line : stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines()) {
+            var found = java.util.regex.Pattern.compile("Charges: (?:\u00a7.)*(\\d+)").matcher(line.getString());
+            if (found.find()) {
+                return Integer.parseInt(found.group(1));
+            }
+        }
+        return -1;
+    }
+
+    private static Component text(String value) {
+        return Component.literal(value).withStyle(style -> style.withItalic(false));
+    }
+}

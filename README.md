@@ -5,7 +5,7 @@ Players join with a vanilla client and the resource pack. No client mod.
 
 `Minecraft 26.3` · `Fabric Loader 0.20.1+` · `Fabric API` · `Java 25`
 
-> **Status: work in progress.** Puff has been built before. Astra, Fire, Life and Strength are in the code but not tested in game. Flux, Speed, Wealth and Gold are not ported.
+> **Status: work in progress.** Puff has been built before. The other ported gems (Astra, Fire, Flux, Life, Speed, Strength, Wealth) need in-game testing. Gold and the 5.2 events are not ported.
 
 ## Install
 
@@ -61,7 +61,7 @@ With `gems.prevent-drop` on, a gem cannot be dropped, thrown out of the inventor
 
 ## Configuration
 
-`config/blissgems/config.yml` uses the plugin's layout and key names, so you can copy your old file in. The one new key is `ability-bindings.offhand-swap`. Apply edits with `/bliss reload`.
+`config/blissgems/config.yml` uses the plugin's layout and key names, so you can copy your old file in. The one new key is `ability-bindings.offhand-swap`. Apply edits with `/bliss reload`. Changes made from the menus are saved in `overrides.yml`, which wins over `config.yml`.
 
 **Most keys do nothing yet**, because the feature they control isn't ported. These work now: energy values; gem protection; SMP start; upgrader, trader and energy bottle settings; crafting, combat, auto-enchant and enchant limits; Puff cooldowns, damage, radius, knockback and jump/launch strength; ability bindings; the click and energy messages.
 
@@ -71,7 +71,8 @@ The earlier `config/blissgems.properties` is no longer read.
 
 | Command | Who |
 |---|---|
-| `/bliss info` | everyone |
+| `/bliss` or `/bliss menu` | everyone (admins get the control screen) |
+| `/bliss info`, `energy` | everyone |
 | `/bliss toggle_click` | everyone |
 | `/bliss trust <player>` / `untrust <player>` | everyone |
 | `/bliss withdraw` | everyone |
@@ -80,8 +81,11 @@ The earlier `config/blissgems.properties` is no longer read.
 | `/bliss reroll`, `giveitem`, `whoowns`, `clearcds`, `nocdtoggle` | operators |
 | `/bliss ability` / `set_ability` | everyone |
 | `/bliss smp start` | operators |
-| `/bliss give <player> <item>` | operators |
-| `/bliss energy <player> <amount>` | operators |
+| `/bliss give <player> <gem> [tier]` or `<item>` | operators |
+| `/bliss energy <player> set\|add\|remove <amount>` | operators |
+| `/fixgems [player\|all]`, `/bliss oraxen <true\|false>` | operators |
+| `/news` | everyone |
+| `/fixhearts [player]`, `/fixedhearts everyone <true\|false>` | operators |
 | `/bliss reload` | operators |
 
 `/bg` and `/gems` work as aliases.
@@ -100,14 +104,19 @@ The earlier `config/blissgems.properties` is no longer read.
 - [ ] Life (code written, needs in-game testing)
 - [ ] Flux
 - [ ] Strength (code written, needs in-game testing)
-- [ ] Speed, Wealth, Gold
+- [ ] Speed, Wealth (code written, needs in-game testing)
+- [ ] Gold
 - [x] Gems are nautilus shells, item owners
 - [ ] Puff enchants, sculk immunity, landing effects
 - [x] Recipes, combat rules, auto-enchants, enchant limits, ability rebinding
-- [ ] Repair kit, beacons, restoration, rituals, maces, Prismatic Edge
+- [ ] Repair Kit, Revive Beacon, Prismatic Edge (code written, needs in-game testing)
+- [ ] Spawn Beacon, Restoration Book (simple animation), Tempered Mace (needs in-game testing)
+- [x] Mace villagers, villager souls, Wealth discount (needs testing)
+- [x] Ritual animations: first gem, reroll, Restoration, Revive Beacon (needs testing)
 - [x] Stats, achievements, most remaining commands (needs testing)
-- [x] /bliss menu (player screen, part of the admin screen; needs testing)
-- [ ] Config editing screens, regions, other commands, BlissMythics
+- [x] /bliss player and admin screens, including the config editor (needs testing)
+- [x] /news, /fixhearts, /fixedhearts (needs testing)
+- [ ] Gold commands (they need the Gold gem), regions
 - [ ] BlissMythics
 
 ## Build
