@@ -20,6 +20,7 @@ public final class BlissGems implements ModInitializer {
         Events.register();
         Gems.ASTRA.register();
         Combat.register();
+        Progress.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> BlissCommands.register(dispatcher));
 
         ServerLifecycleEvents.SERVER_STARTED.register(PlayerData::load);

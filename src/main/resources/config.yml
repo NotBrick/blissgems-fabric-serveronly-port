@@ -25,6 +25,10 @@ auto-update:
 # ==========================================
 # ENERGY SYSTEM
 # ==========================================
+# 5.2.3: set owner-lore to false to hide the "Owner:" line on items.
+items:
+  owner-lore: true
+
 energy:
   # Energy gained on player kill
   gain-on-kill: 1

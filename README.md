@@ -5,7 +5,7 @@ Players join with a vanilla client and the resource pack. No client mod.
 
 `Minecraft 26.3` · `Fabric Loader 0.20.1+` · `Fabric API` · `Java 25`
 
-> **Status: work in progress.** Puff is the only playable gem so far. Changes since the first working Puff build have not been compiled or tested yet.
+> **Status: work in progress.** Puff has been built before. Astra, Fire, Life and Strength are in the code but not tested in game. Flux, Speed, Wealth and Gold are not ported.
 
 ## Install
 
@@ -45,7 +45,7 @@ With `gems.prevent-drop` on, a gem cannot be dropped, thrown out of the inventor
 - `/bliss withdraw` turns one energy into an Energy Bottle.
 - Right click an Energy Bottle, Gem Upgrader or Gem Trader to use it.
 - `/bliss smp start` hands out first gems. Later players get one when they join.
-- The trader and first gem pick from `gems.enabled`. Only Puff is playable for now, so set the others to `false` while testing if you want working gems.
+- The trader and first gem pick from `gems.enabled`. Set unported gems to `false` while testing.
 
 ## Crafting
 
@@ -75,6 +75,9 @@ The earlier `config/blissgems.properties` is no longer read.
 | `/bliss toggle_click` | everyone |
 | `/bliss trust <player>` / `untrust <player>` | everyone |
 | `/bliss withdraw` | everyone |
+| `/bliss stats [top\|me\|gems]`, `achievements`, `trusted` | everyone |
+| `/bliss transfer <player> <item> [amount]` | everyone |
+| `/bliss reroll`, `giveitem`, `whoowns`, `clearcds`, `nocdtoggle` | operators |
 | `/bliss ability` / `set_ability` | everyone |
 | `/bliss smp start` | operators |
 | `/bliss give <player> <item>` | operators |
@@ -93,12 +96,18 @@ The earlier `config/blissgems.properties` is no longer read.
 - [x] Click abilities and offhand swapping
 - [x] Gem protection (drop, storage, death, one-gem limit)
 - [x] First gem, `/bliss smp start`, energy bottle and withdraw, upgrader, trader
-- [ ] Astra, Fire, Flux, Life
-- [ ] Speed, Strength, Wealth, Gold
+- [ ] Astra, Fire (code written, needs in-game testing)
+- [ ] Life (code written, needs in-game testing)
+- [ ] Flux
+- [ ] Strength (code written, needs in-game testing)
+- [ ] Speed, Wealth, Gold
+- [x] Gems are nautilus shells, item owners
 - [ ] Puff enchants, sculk immunity, landing effects
 - [x] Recipes, combat rules, auto-enchants, enchant limits, ability rebinding
 - [ ] Repair kit, beacons, restoration, rituals, maces, Prismatic Edge
-- [ ] GUIs, stats, achievements, regions, remaining commands
+- [x] Stats, achievements, most remaining commands (needs testing)
+- [x] /bliss menu (player screen, part of the admin screen; needs testing)
+- [ ] Config editing screens, regions, other commands, BlissMythics
 - [ ] BlissMythics
 
 ## Build

@@ -257,6 +257,8 @@ final class AstraGem extends Gem {
                 }
                 if (target instanceof ServerPlayer) {
                     daggerStreak.merge(player.getUUID(), 1, Integer::sum);
+                    Progress.progress(player, Achievement.PIERCING_PRECISION,
+                            Math.min(5, daggerStreak.get(player.getUUID())));
                 }
                 impact(level, target.position().add(0, 1, 0), true);
                 Displays.remove(dagger);

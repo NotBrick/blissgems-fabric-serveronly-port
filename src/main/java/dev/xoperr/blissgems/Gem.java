@@ -46,7 +46,7 @@ abstract class Gem {
     }
 
     /** Changes damage a player is about to deal. */
-    float outgoing(ServerPlayer attacker, LivingEntity victim, float amount) {
+    float outgoing(ServerPlayer attacker, LivingEntity victim, DamageSource source, float amount) {
         return amount;
     }
 

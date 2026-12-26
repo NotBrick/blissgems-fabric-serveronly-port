@@ -103,7 +103,7 @@
   ]
  },
  "astra_gem_t1": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 1001,
   "name": "§d§lASTRA GEM",
   "lore": [
@@ -121,7 +121,7 @@
   ]
  },
  "fire_gem_t1": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 1002,
   "name": "§d§lFIRE GEM",
   "lore": [
@@ -141,7 +141,7 @@
   ]
  },
  "flux_gem_t1": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 1003,
   "name": "§d§lFLUX GEM",
   "lore": [
@@ -163,7 +163,7 @@
   ]
  },
  "life_gem_t1": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 1004,
   "name": "§d§lLIFE GEM",
   "lore": [
@@ -183,7 +183,7 @@
   ]
  },
  "puff_gem_t1": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 1005,
   "name": "§d§lPUFF GEM",
   "lore": [
@@ -205,7 +205,7 @@
   ]
  },
  "speed_gem_t1": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 1006,
   "name": "§d§lSPEED GEM",
   "lore": [
@@ -225,7 +225,7 @@
   ]
  },
  "strength_gem_t1": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 1007,
   "name": "§d§lSTRENGTH GEM",
   "lore": [
@@ -242,7 +242,7 @@
   ]
  },
  "wealth_gem_t1": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 1008,
   "name": "§d§lWEALTH GEM",
   "lore": [
@@ -284,7 +284,7 @@
   ]
  },
  "astra_gem_t2": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 2001,
   "name": "§d§lASTRA GEM",
   "lore": [
@@ -310,7 +310,7 @@
   ]
  },
  "fire_gem_t2": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 2002,
   "name": "§d§lFIRE GEM",
   "lore": [
@@ -337,7 +337,7 @@
   ]
  },
  "flux_gem_t2": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 2003,
   "name": "§d§lFLUX GEM",
   "lore": [
@@ -366,7 +366,7 @@
   ]
  },
  "life_gem_t2": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 2004,
   "name": "§d§lLIFE GEM",
   "lore": [
@@ -394,7 +394,7 @@
   ]
  },
  "puff_gem_t2": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 2005,
   "name": "§d§lPUFF GEM",
   "lore": [
@@ -421,7 +421,7 @@
   ]
  },
  "speed_gem_t2": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 2006,
   "name": "§d§lSPEED GEM",
   "lore": [
@@ -446,7 +446,7 @@
   ]
  },
  "strength_gem_t2": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 2007,
   "name": "§d§lSTRENGTH GEM",
   "lore": [
@@ -474,7 +474,7 @@
   ]
  },
  "wealth_gem_t2": {
-  "item": "echo_shard",
+  "item": "nautilus_shell",
   "model": 2008,
   "name": "§d§lWEALTH GEM",
   "lore": [

@@ -64,7 +64,7 @@ public final class Protection {
             }
             if (entity instanceof ItemEntity item && isGemStack(item.getItem())) {
                 item.setUnlimitedLifetime();
-                item.setInvulnerable(true);
+                item.setPermanentlyInvulnerable(true);
             }
         });
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {

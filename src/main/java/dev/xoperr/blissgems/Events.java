@@ -29,6 +29,9 @@ public final class Events {
                 if (tick % 5 == 0) {
                     Enchants.tick(player);
                 }
+                if (tick % 40 == 0) {
+                    Ownership.stamp(player);
+                }
                 if (tick % 20 == 0) {
                     GemItems.refresh(player);
                     Network.sendGemData(player);
@@ -158,7 +161,7 @@ public final class Events {
     public static float damage(LivingEntity victim, DamageSource source, float amount) {
         if (source.getEntity() instanceof ServerPlayer attacker && attacker != victim) {
             for (Gem gem : Gems.all()) {
-                amount = gem.outgoing(attacker, victim, amount);
+                amount = gem.outgoing(attacker, victim, source, amount);
             }
         }
         if (victim instanceof ServerPlayer player) {

@@ -109,6 +109,7 @@ final class Items {
                     Config.getInt("upgrader.particle-count", 50));
         }
         Config.send(player, "upgrade-success");
+        Progress.unlock(player, Achievement.THE_NEXT_LEVEL);
     }
 
     /** Takes one charge. Returns true if that used up the upgrader. */
@@ -171,6 +172,7 @@ final class Items {
         }
         trader.shrink(1);
         LAST_TRADE.put(player.getUUID(), now);
+        Progress.unlock(player, Achievement.TIME_FOR_A_CHANGE);
         if (Config.getBoolean("trader.play-effects", true)) {
             sound(player, "ENTITY_ENDERMAN_TELEPORT", 1.0f);
             particles(player, "PORTAL", 30);

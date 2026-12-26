@@ -144,6 +144,16 @@ final class GemItems {
             String id = idOf(stack);
             Definition def = definitions.get(id);
             if (def != null && isGem(id)) {
+                // Gems made before they became nautilus shells are swapped in place.
+                if (!BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals(def.item())) {
+                    ItemStack converted = create(id, energy);
+                    String owner = Ownership.ownerName(stack);
+                    if (!owner.isEmpty()) {
+                        Ownership.copy(stack, converted);
+                    }
+                    player.getInventory().setItem(i, converted);
+                    continue;
+                }
                 applyState(stack, id, def, energy);
             }
         }
@@ -171,6 +181,7 @@ final class GemItems {
         } else {
             stack.remove(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
         }
+        Ownership.addLine(stack, lore);
         stack.set(DataComponents.LORE, new ItemLore(lore));
     }
 

@@ -27,6 +27,11 @@ final class PlayerData {
         Map<String, String> bindings;
         boolean receivedFirstGem;
         List<String> stashedGems;
+        String name;
+        int kills;
+        int deaths;
+        long playMs;
+        Set<String> achievements = new HashSet<>();
         /** Small per-feature values that must survive a restart. */
         Map<String, String> extra = new HashMap<>();
     }
@@ -84,6 +89,68 @@ final class PlayerData {
         return store.players.computeIfAbsent(player.getUUID(), id -> new Entry());
     }
 
+    static void rememberName(ServerPlayer player) {
+        entry(player).name = player.getScoreboardName();
+        dirty = true;
+    }
+
+    static String name(UUID id) {
+        Entry found = store.players.get(id);
+        return found == null || found.name == null ? "Unknown" : found.name;
+    }
+
+    static void addKill(ServerPlayer player) {
+        entry(player).kills++;
+        dirty = true;
+    }
+
+    static void addDeath(ServerPlayer player) {
+        entry(player).deaths++;
+        dirty = true;
+    }
+
+    static int killCount(ServerPlayer player) {
+        return entry(player).kills;
+    }
+
+    static int deathCount(ServerPlayer player) {
+        return entry(player).deaths;
+    }
+
+    static Map<UUID, Integer> kills() {
+        Map<UUID, Integer> result = new HashMap<>();
+        store.players.forEach((id, found) -> {
+            if (found.kills > 0) {
+                result.put(id, found.kills);
+            }
+        });
+        return result;
+    }
+
+    static void addPlayTime(ServerPlayer player, long milliseconds) {
+        entry(player).playMs += milliseconds;
+        dirty = true;
+    }
+
+    static long playTime(ServerPlayer player) {
+        return entry(player).playMs;
+    }
+
+    static Set<String> unlocked(ServerPlayer player) {
+        return Set.copyOf(entry(player).achievements);
+    }
+
+    /** True if this is new. */
+    static boolean unlock(ServerPlayer player, String achievement) {
+        boolean added = entry(player).achievements.add(achievement);
+        dirty |= added;
+        return added;
+    }
+
+    static Set<UUID> trusted(ServerPlayer owner) {
+        return Set.copyOf(entry(owner).trusted);
+    }
+
     static int energy(ServerPlayer player) {
         Integer value = entry(player).energy;
         return value != null ? value : Config.getInt("energy.starting-energy", 10);
@@ -94,6 +161,11 @@ final class PlayerData {
         dirty = true;
         GemItems.refresh(player);
         Network.sendGemData(player);
+        if (entry(player).energy == 0) {
+            Progress.unlock(player, Achievement.SHATTERED);
+        } else if (entry(player).energy == Config.getInt("energy.max-energy", 10)) {
+            Progress.unlock(player, Achievement.OVERFLOWING);
+        }
     }
 
     static void addEnergy(ServerPlayer player, int amount) {

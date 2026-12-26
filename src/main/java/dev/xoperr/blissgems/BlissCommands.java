@@ -122,6 +122,8 @@ final class BlissCommands {
         trust(root, "trust", true);
         trust(root, "untrust", false);
 
+        MoreCommands.add(root);
+
         LiteralCommandNode<CommandSourceStack> node = dispatcher.register(root);
         dispatcher.register(Commands.literal("bg").redirect(node));
         dispatcher.register(Commands.literal("gems").redirect(node));

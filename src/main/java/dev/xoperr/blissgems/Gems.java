@@ -10,11 +10,13 @@ final class Gems {
     static final AstraGem ASTRA = new AstraGem();
     static final FireGem FIRE = new FireGem();
     static final PuffGem PUFF = new PuffGem();
+    static final StrengthGem STRENGTH = new StrengthGem();
+    static final LifeGem LIFE = new LifeGem();
 
     private static final Map<String, Gem> ALL = new LinkedHashMap<>();
 
     static {
-        for (Gem gem : new Gem[] {ASTRA, FIRE, PUFF}) {
+        for (Gem gem : new Gem[] {ASTRA, FIRE, PUFF, STRENGTH, LIFE}) {
             ALL.put(gem.type, gem);
         }
     }
