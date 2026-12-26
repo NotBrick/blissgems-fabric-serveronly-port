@@ -10,7 +10,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -23,6 +25,9 @@ import net.minecraft.world.phys.Vec3;
 
 final class PuffGem {
     private static final DustParticleOptions WHITE_DUST = new DustParticleOptions(0xFFFFFF, 1.5f);
+    // Looked up by id: the SoundEvents field name differs from the sound's id.
+    private static final SoundEvent WIND_BURST =
+            BuiltInRegistries.SOUND_EVENT.getValue(Identifier.withDefaultNamespace("entity.breeze.wind_burst"));
     private static final Map<UUID, Integer> JUMPS = new HashMap<>();
     /** Players whose flight flag was set by us, so other sources of flight are left alone. */
     private static final Set<UUID> FLIGHT_GRANTED = new HashSet<>();
@@ -123,7 +128,7 @@ final class PuffGem {
         }
         PlayerData.startCooldown(attacker, "puff-launch");
         push(victim, new Vec3(0, Settings.getDouble("puff.tier" + tier + ".launch-velocity"), 0));
-        sound(victim, SoundEvents.BREEZE_WIND_BURST, 1.0f, 0.8f);
+        sound(victim, WIND_BURST, 1.0f, 0.8f);
         particles(victim, ParticleTypes.CLOUD, 30, 0.5, 0.5, 0.1);
         Abilities.tell(victim, "\u00a7b\u00a7oYou've been launched into the sky!");
         Scheduler.later(60, () -> {
@@ -201,7 +206,7 @@ final class PuffGem {
         double velocity = Settings.getDouble("puff.updraft.velocity");
         for (ServerPlayer target : enemiesWithin(player, Settings.getDouble("puff.updraft.radius"))) {
             push(target, new Vec3(0, velocity, 0));
-            sound(target, SoundEvents.BREEZE_WIND_BURST, 1.0f, 0.8f);
+            sound(target, WIND_BURST, 1.0f, 0.8f);
             particles(target, ParticleTypes.CLOUD, 30, 0.5, 0.5, 0.1);
             Abilities.tell(target, "\u00a7b\u00a7oAn updraft flings you into the sky!");
         }
@@ -227,7 +232,7 @@ final class PuffGem {
         }
         particles(player, WHITE_DUST, 60, 2.0, 1.0, 0.0);
         particles(player, ParticleTypes.CLOUD, 50, 2.0, 0.5, 0.1);
-        sound(player, SoundEvents.BREEZE_WIND_BURST, 1.0f, 0.8f);
+        sound(player, WIND_BURST, 1.0f, 0.8f);
         PlayerData.startCooldown(player, "puff-group-bash");
     }
 

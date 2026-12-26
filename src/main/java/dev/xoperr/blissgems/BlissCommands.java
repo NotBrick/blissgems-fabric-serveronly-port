@@ -13,6 +13,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 
 final class BlissCommands {
@@ -85,9 +86,8 @@ final class BlissCommands {
             Abilities.tell(context.getSource().getPlayerOrException(), "\u00a7cUnknown item: " + id);
             return 0;
         }
-        if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
-        }
+        // Adds to the inventory, or drops at the player's feet if it is full.
+        player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
         return 1;
     }
 }
