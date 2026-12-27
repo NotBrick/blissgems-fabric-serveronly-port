@@ -145,13 +145,9 @@ Some keys from the plugin belong to features that aren't ported and have no effe
 ## Not ported
 
 - Gold gem and its commands
-- Progression features, 5.2 events, regions
+- Progression features, 5.2 events, regions, villagers .etc
 - BlissMythics
-
-## Build
-
-Push to GitHub and download the `blissgems-fabric` artifact from **Actions**. Or run `gradle build` with JDK 25 and Gradle 9.9; the jar is in `build/libs/`.
 
 ## Credits and license
 
-BlissGems is by [ItzJustNett](https://github.com/ItzJustNett/blissgems). The original is **All Rights Reserved**, and this port keeps that license. Get the author's permission before redistributing it.
+BlissGems is by [ItzJustNett](https://github.com/ItzJustNett/blissgems). The original is **All Rights Reserved**.
