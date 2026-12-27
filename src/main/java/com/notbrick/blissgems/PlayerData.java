@@ -161,7 +161,7 @@ final class PlayerData {
 
     static int energy(ServerPlayer player) {
         Integer value = entry(player).energy;
-        return value != null ? value : Config.getInt("energy.starting-energy", 10);
+        return value != null ? value : Config.getInt("energy.starting-energy", 5);
     }
 
     static void setEnergy(ServerPlayer player, int value) {
@@ -186,7 +186,9 @@ final class PlayerData {
     }
 
     static void startCooldown(ServerPlayer player, String key) {
-        entry(player).cooldowns.put(key, System.currentTimeMillis() + Config.getInt("abilities.cooldowns." + key, 10) * 1000L);
+        long millis = Config.getInt("abilities.cooldowns." + key, 10) * 1000L;
+        millis = Math.round(millis * Stages.cooldownMultiplier(player) * DragonEgg.cooldownMultiplier(player));
+        entry(player).cooldowns.put(key, System.currentTimeMillis() + millis);
         dirty = true;
     }
 

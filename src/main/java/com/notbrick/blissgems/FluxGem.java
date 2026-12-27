@@ -55,7 +55,10 @@ final class FluxGem extends Gem {
         switch (slot) {
             case PRIMARY -> beam(player);
             case SECONDARY -> {
-                if (Abilities.requireTier2(player, tier)) {
+                // Tier 1 has no Ground, so this click runs Static Burst instead.
+                if (tier < 2) {
+                    staticBurst(player);
+                } else {
                     ground(player);
                 }
             }
@@ -69,9 +72,39 @@ final class FluxGem extends Gem {
                     kineticBurst(player);
                 }
             }
+            case QUINARY -> staticBurst(player);
             default -> {
             }
         }
+    }
+
+    // ---- static burst ----
+
+    private static final Set<UUID> ABSORBING = new HashSet<>();
+    private static final Map<UUID, Double> STORED = new HashMap<>();
+
+    /** Records damage taken during the window and puts it on the next melee hit after it. */
+    private static void staticBurst(ServerPlayer player) {
+        if (!Abilities.canUse(player, "flux-static-burst")) {
+            return;
+        }
+        int seconds = Config.getInt("abilities.durations.flux-static-burst", 5);
+        UUID id = player.getUUID();
+        ABSORBING.add(id);
+        STORED.remove(id);
+        Fx.soundTo(player, "block.beacon.activate", 1.0, 2.0);
+        Fx.particles(Fx.level(player), "electric_spark", player.position().add(0, 1, 0), 60, 0.6, 0.8, 0.6, 0.1);
+        Scheduler.later(seconds * 20, () -> {
+            if (ABSORBING.remove(id)) {
+                double stored = STORED.getOrDefault(id, 0.0);
+                Abilities.tell(player, stored > 0
+                        ? String.format(Locale.ROOT, "\u00a7b\u26a1 \u00a7oStatic Burst charged: +%.1f HP on your "
+                                + "next melee hit!", stored)
+                        : "\u00a7b\u26a1 \u00a7oStatic Burst faded without absorbing anything.");
+            }
+        });
+        Abilities.usedFor(player, "flux-static-burst", seconds);
+        Abilities.announce(player, "Static Burst");
     }
 
     // ---- battery ----
@@ -557,6 +590,17 @@ final class FluxGem extends Gem {
     @Override
     float outgoing(ServerPlayer attacker, LivingEntity victim, DamageSource source, float amount) {
         Entity arrow = source.getDirectEntity();
+        // Release Static Burst on a real swing that can land, not on ability damage or a hit in immunity frames.
+        if (arrow == attacker && !Fx.abilityDamage && victim.invulnerableTime <= 10
+                && !ABSORBING.contains(attacker.getUUID())) {
+            Double stored = STORED.remove(attacker.getUUID());
+            if (stored != null) {
+                Vec3 at = victim.position().add(0, 1, 0);
+                Fx.particles(Fx.level(victim), "electric_spark", at, 80, 0.6, 0.8, 0.6, 0.2);
+                Fx.sound(victim, "entity.lightning_bolt.impact", 1.0, 1.6);
+                amount += stored.floatValue();
+            }
+        }
         if (arrow == null || arrow == attacker
                 || !BuiltInRegistries.ENTITY_TYPE.getKey(arrow.getType()).getPath().endsWith("arrow")) {
             return amount;
@@ -582,6 +626,12 @@ final class FluxGem extends Gem {
 
     @Override
     float incoming(ServerPlayer victim, DamageSource source, float amount) {
+        UUID id = victim.getUUID();
+        if (ABSORBING.contains(id) && source.getEntity() != null && source.getEntity() != victim
+                && victim.invulnerableTime <= 10) {
+            double cap = Config.getDouble("abilities.flux-static-burst.max-bonus", 20.0);
+            STORED.put(id, Math.min(cap, STORED.getOrDefault(id, 0.0) + amount));
+        }
         if (!(source.getDirectEntity() instanceof Creeper creeper) || !creeper.isPowered() || !active(victim)) {
             return amount;
         }
@@ -598,6 +648,8 @@ final class FluxGem extends Gem {
         CHARGING.remove(player.getUUID());
         TICKS.remove(player.getUUID());
         FLOW.remove(player.getUUID());
+        ABSORBING.remove(player.getUUID());
+        STORED.remove(player.getUUID());
     }
 
     @Override
@@ -605,6 +657,8 @@ final class FluxGem extends Gem {
         CHARGING.clear();
         TICKS.clear();
         FLOW.clear();
+        ABSORBING.clear();
+        STORED.clear();
     }
 
     // ---- charging station ----

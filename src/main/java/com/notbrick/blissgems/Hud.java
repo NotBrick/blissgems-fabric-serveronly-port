@@ -78,7 +78,8 @@ final class Hud {
     }
 
     private static String flux(ServerPlayer player, boolean tier2) {
-        String line = "\ue014 " + status(player, "flux-beam");
+        String line = "\ue014 " + status(player, "flux-beam")
+                + " \u00a7b| \u2726 " + status(player, "flux-static-burst");
         if (tier2) {
             int flash = Abilities.remaining(player, "flux-flashbang");
             int kinetic = Abilities.remaining(player, "flux-kinetic-burst");
@@ -105,6 +106,10 @@ final class Hud {
 
     private static String puff(ServerPlayer player, boolean tier2) {
         String line = "\ue018 " + status(player, "puff-dash");
+        int jump = Abilities.remaining(player, "puff-double-jump");
+        if (jump > 0) {
+            line += " \u00a7f\u2191" + jump + "s";
+        }
         if (tier2) {
             int group = Abilities.remaining(player, "puff-group-bash");
             line += group > 0 ? " \u00a7f(" + group + "s) " : "  \u00a7f(\u2728)  ";

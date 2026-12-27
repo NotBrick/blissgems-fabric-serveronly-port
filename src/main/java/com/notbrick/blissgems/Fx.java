@@ -125,11 +125,23 @@ public final class Fx {
     /** Damage credited to a player, like Bukkit's damage(amount, source). */
     static void damage(LivingEntity target, ServerPlayer source, double amount) {
         ServerLevel level = level(target);
-        target.hurtServer(level, level.damageSources().playerAttack(source), (float) amount);
+        boolean before = abilityDamage;
+        abilityDamage = true;
+        try {
+            target.hurtServer(level, level.damageSources().playerAttack(source), (float) amount);
+        } finally {
+            abilityDamage = before;
+        }
     }
+
+    /** True while an ability, not a weapon swing, is dealing damage. */
+    static boolean abilityDamage;
 
     /** Damage that ignores armour, for the plugin's direct setHealth calls. Can kill. */
     static void trueDamage(LivingEntity target, ServerPlayer source, double amount) {
+        if (target instanceof ServerPlayer victim && victim != source) {
+            amount *= Stages.brokenDamageMultiplier(victim);
+        }
         if (target.getHealth() - amount > 0) {
             target.setHealth((float) (target.getHealth() - amount));
         } else {

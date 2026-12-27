@@ -116,6 +116,21 @@ final class BlissCommands {
                                     return 1;
                                 }))));
 
+        root.then(Commands.literal("energystages").requires(BlissCommands::isAdmin)
+                .executes(context -> {
+                    context.getSource().sendSystemMessage(Component.literal(
+                            "\u00a77Energy stages: " + (Stages.enabled() ? "\u00a7aon" : "\u00a7coff")));
+                    return 1;
+                })
+                .then(Commands.argument("enabled", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                        .executes(context -> {
+                            boolean on = com.mojang.brigadier.arguments.BoolArgumentType.getBool(context, "enabled");
+                            Config.set("energy.stages.enabled", on);
+                            context.getSource().sendSystemMessage(Component.literal(
+                                    on ? "\u00a7aEnergy stages enabled." : "\u00a7cEnergy stages disabled."));
+                            return 1;
+                        })));
+
         root.then(Commands.literal("info").executes(context -> {
             ServerPlayer player = context.getSource().getPlayerOrException();
             String gem = GemItems.activeGem(player);

@@ -5,7 +5,7 @@ Players join with a vanilla client and the resource pack. No client mod.
 
 `Minecraft 26.3` · `Fabric Loader 0.20.1+` · `Fabric API` · `Java 25`
 
-> **Status: work in progress.** Puff has been built before. The other ported gems (Astra, Fire, Flux, Life, Speed, Strength, Wealth) need in-game testing. Gold and the 5.2 events are not ported.
+> **Status:** all eight gems (Astra, Fire, Flux, Life, Puff, Speed, Strength, Wealth) are ported and tested in game. The Gold gem, progression features and the 5.2 events are not ported.
 
 ## Install
 
@@ -14,18 +14,32 @@ Players join with a vanilla client and the resource pack. No client mod.
 3. Start the server. Settings appear in `config/blissgems/config.yml`.
 4. `/bliss give <player> puff_gem_t2`
 
+Updating from an older build? Your existing `config.yml` is kept, so new default values only apply if you delete it (or edit it by hand).
+
 ## Controls
 
-Click abilities are on by default. Toggle them with `/bliss toggle_click`. Clicks only count with the gem in your **main hand**.
+Run **`/keybinds`** in game to see the clicks for your current gem, including any you have rebound. Click abilities are on by default (`/bliss toggle_click`), and only count with the gem in your **main hand**.
 
-| Input | Puff ability | Tier |
-|---|---|---|
-| Right click | Dash | 1 |
-| Shift + right click | Breezy Bash | 2 |
-| Left click (air or block) | Group Bash | 2 |
-| Shift + left click (air or block) | Updraft | 2 |
+| Gem | Right click | Shift + right click | Left click | Shift + left click |
+|---|---|---|---|---|
+| Astra | Astral Daggers | Astral Projection | Dimensional Drift | Dimensional Void |
+| Fire | Fireball | Campfire | Crisp | Meteor Shower |
+| Flux | Flux Beam | Ground | Flashbang | Kinetic Burst |
+| Life | Heart Drainer | Circle of Life | Vitality Vortex | Heart Lock |
+| Puff | Dash | Breezy Bash | Group Bash | Updraft |
+| Speed | Blur | Speed Storm | Terminal Velocity | Gale Clouds |
+| Strength | Chad Strength | Frailer | Shadow Stalker | Nullify |
+| Wealth | Unfortunate | Rich Rush | Item Lock | Amplification |
 
-Hitting an entity never fires a left-click ability.
+Every Strength and Wealth ability needs Tier 2. For the other gems, only the right click ability works at Tier 1 (Flux also has Static Burst). Hitting an entity never fires a left-click ability.
+
+Extras:
+- **Astra:** shift-click a mob to capture it, `/bliss release` to let it out.
+- **Flux:** Static Burst stores damage you take for 5s and adds it to your next melee hit (20 HP cap). At Tier 1 it is shift + right click; at Tier 2 use `/bliss ability:quinary` or bind it with `/bliss set_ability quinary <input>`.
+- **Flux:** `/bliss charge` opens the charging station, `/bliss conduction` jumps to nearby copper.
+- **Speed:** Lightning Backstab has no click by default. Use `/bliss ability:quinary` or bind it.
+- **Wealth:** `/bliss pockets`.
+- **Prismatic Edge:** shift + left click fires the beam. Its cooldown shows on the action bar.
 
 ### The offhand trick
 
@@ -35,17 +49,53 @@ Set `ability-bindings.offhand-swap: false` for the plugin's original controls, w
 
 With click abilities off, use `/bliss ability:main`, `ability:secondary`, `ability:tertiary` or `ability:quaternary`.
 
+## Energy stages
+
+| Energy | Stage | Cooldowns |
+|---|---|---|
+| 5 and up | Pristine | x1.0 |
+| 4 | Scratched | x1.15 |
+| 3 | Cracked | x1.35 |
+| 2 | Shattered | x1.6 |
+| 1 | Ruined | x2.0, abilities locked |
+| 0 | Broken | passives off, takes x2 damage from gem holders |
+
+Turn stages off with `/bliss energystages false` (on with `true`), or `energy.stages.enabled` in `config.yml`. The ability and passive locks at 1 and 0 energy stay either way. The egg's halving stacks with the stage multiplier.
+
+## Dragon Egg
+
+While the egg is anywhere in your inventory:
+- every gem ability cooldown is halved (it applies to cooldowns that start while you carry it)
+- you have 20 hearts
+
+Both values are under `dragon-egg` in `config.yml`.
+
+## Cooldowns
+
+Default ability cooldowns, in seconds:
+
+| Gem | Cooldowns |
+|---|---|
+| Astra | Daggers 25, Projection 75, Drift 90, Void 105 |
+| Fire | Fireball 60, Campfire 105, Crisp 75, Meteor Shower 105 |
+| Flux | Static Burst 50, Beam 195, Ground 45, Flashbang 45, Kinetic Burst 65, Conduction 3 |
+| Life | Drainer 50, Circle of Life 105, Vortex 50, Heart Lock 75 |
+| Puff | Double jump 5, Dash 20, Breezy Bash 35, Group Bash 75 |
+| Speed | Blur 35, Storm 110, Terminal Velocity 55, Gale Clouds / Backstab 60 |
+| Strength | Frailer 50, Nullify 50, Shadow Stalker 90 |
+| Wealth | Unfortunate 90, Item Lock 75, Amplification 180, Rich Rush 540 |
+
 ## Gem protection
 
 With `gems.prevent-drop` on, a gem cannot be dropped, thrown out of the inventory, put in a container, bundle, item frame or armor stand, and you keep it when you die. `gems.single-gem-only` stops you picking up or taking a second one. Creative mode skips these checks.
 
 ## Energy and items
 
-- Dying costs energy and killing a player gives it, with the plugin's config values.
+- Players start with 5 energy, out of a maximum of 10. Dying costs 1 and killing a player gives 1.
 - `/bliss withdraw` turns one energy into an Energy Bottle.
 - Right click an Energy Bottle, Gem Upgrader or Gem Trader to use it.
 - `/bliss smp start` hands out first gems. Later players get one when they join.
-- The trader and first gem pick from `gems.enabled`. Set unported gems to `false` while testing.
+- The trader and first gem pick from `gems.enabled`.
 
 ## Crafting
 
@@ -63,9 +113,7 @@ With `gems.prevent-drop` on, a gem cannot be dropped, thrown out of the inventor
 
 `config/blissgems/config.yml` uses the plugin's layout and key names, so you can copy your old file in. The one new key is `ability-bindings.offhand-swap`. Apply edits with `/bliss reload`. Changes made from the menus are saved in `overrides.yml`, which wins over `config.yml`.
 
-**Most keys do nothing yet**, because the feature they control isn't ported. These work now: energy values; gem protection; SMP start; upgrader, trader and energy bottle settings; crafting, combat, auto-enchant and enchant limits; Puff cooldowns, damage, radius, knockback and jump/launch strength; ability bindings; the click and energy messages.
-
-The earlier `config/blissgems.properties` is no longer read.
+Some keys from the plugin belong to features that aren't ported and have no effect. The earlier `config/blissgems.properties` is no longer read.
 
 ## Commands
 
@@ -81,6 +129,9 @@ The earlier `config/blissgems.properties` is no longer read.
 | `/bliss transfer <player> <item> [amount]` | everyone |
 | `/bliss reroll`, `giveitem`, `whoowns`, `clearcds`, `nocdtoggle` | operators |
 | `/bliss ability` / `set_ability` | everyone |
+| `/bliss release`, `souls`, `charge`, `conduction`, `pockets` | gem owners |
+| `/bliss setwatts <player> <watts>`, `getwatts <player>` | operators |
+| `/bliss energystages [true\|false]` | operators |
 | `/bliss smp start` | operators |
 | `/bliss give <player> <gem> [tier]` or `<item>` | operators |
 | `/bliss energy <player> set\|add\|remove <amount>` | operators |
@@ -91,34 +142,11 @@ The earlier `config/blissgems.properties` is no longer read.
 
 `/bg` and `/gems` work as aliases.
 
-## Progress
+## Not ported
 
-- [x] Item list with resource pack model numbers
-- [x] Energy, saved cooldowns, trust
-- [x] Puff abilities, double jump, hit launch, fall immunity
-- [x] `config.yml`
-- [x] Puff action bar with the pack's icons and HUD font
-- [x] Click abilities and offhand swapping
-- [x] Gem protection (drop, storage, death, one-gem limit)
-- [x] First gem, `/bliss smp start`, energy bottle and withdraw, upgrader, trader
-- [ ] Astra, Fire (code written, needs in-game testing)
-- [ ] Life (code written, needs in-game testing)
-- [ ] Flux
-- [ ] Strength (code written, needs in-game testing)
-- [ ] Speed, Wealth (code written, needs in-game testing)
-- [ ] Gold
-- [x] Gems are nautilus shells, item owners
-- [ ] Puff enchants, sculk immunity, landing effects
-- [x] Recipes, combat rules, auto-enchants, enchant limits, ability rebinding
-- [ ] Repair Kit, Revive Beacon, Prismatic Edge (code written, needs in-game testing)
-- [ ] Spawn Beacon, Restoration Book (simple animation), Tempered Mace (needs in-game testing)
-- [x] Wealth villager discount (needs testing)
-- [x] Ritual animations: first gem, reroll, Restoration, Revive Beacon (needs testing)
-- [x] Stats, achievements, most remaining commands (needs testing)
-- [x] /bliss player and admin screens, including the config editor (needs testing)
-- [x] /news, /fixhearts, /fixedhearts (needs testing)
-- [ ] Gold commands (they need the Gold gem), regions
-- [ ] BlissMythics
+- Gold gem and its commands
+- Progression features, 5.2 events, regions
+- BlissMythics
 
 ## Build
 

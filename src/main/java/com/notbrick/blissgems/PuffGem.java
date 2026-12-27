@@ -73,6 +73,12 @@ final class PuffGem extends Gem {
         if (FLIGHT_GRANTED.contains(id) && player.getAbilities().flying) {
             jump(player);
         } else if (player.onGround()) {
+            if (!Abilities.ready(player, "puff-double-jump")) {
+                if (FLIGHT_GRANTED.remove(id)) {
+                    setFlight(player, false);
+                }
+                return;
+            }
             JUMPS.put(id, 2);
             if (!player.getAbilities().mayfly) {
                 FLIGHT_GRANTED.add(id);
@@ -90,6 +96,10 @@ final class PuffGem extends Gem {
             return;
         }
         JUMPS.put(id, remaining - 1);
+        // The cooldown starts with the first jump; the second one in the same airtime is still allowed.
+        if (remaining == 2) {
+            Abilities.used(player, "puff-double-jump");
+        }
         double velocity = Config.getDouble("passives.puff.tier" + tier(player) + ".double-jump-velocity",
                 tier(player) == 2 ? 0.8 : 0.6);
         Vec3 motion = player.getDeltaMovement();

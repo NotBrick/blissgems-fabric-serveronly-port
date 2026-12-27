@@ -26,6 +26,7 @@ public final class Events {
                     passives(player);
                 }
                 if (tick % 10 == 0) {
+                    DragonEgg.tick(player);
                     Hud.show(player);
                 }
                 if (tick % 5 == 0) {

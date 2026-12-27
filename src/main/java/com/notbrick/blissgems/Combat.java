@@ -26,11 +26,21 @@ public final class Combat {
 
     public static float damage(LivingEntity victim, DamageSource source, float amount) {
         if (!(victim instanceof ServerPlayer hurt) || !(source.getEntity() instanceof ServerPlayer attacker)
-                || attacker == hurt || !Config.getBoolean("combat.broken-gem-bonus.enabled", true)
-                || PlayerData.energy(hurt) > 0 || !Protection.isGemStack(attacker.getOffhandItem())) {
+                || attacker == hurt || PlayerData.energy(hurt) > 0) {
+            return amount;
+        }
+        if (Stages.enabled()) {
+            return gemHolder(attacker) ? (float) (amount * Stages.brokenDamageMultiplier(hurt)) : amount;
+        }
+        if (!Config.getBoolean("combat.broken-gem-bonus.enabled", true)
+                || !Protection.isGemStack(attacker.getOffhandItem())) {
             return amount;
         }
         double multiplier = Config.getDouble("combat.broken-gem-bonus.damage-multiplier", 1.5);
         return multiplier > 1 ? (float) (amount * multiplier) : amount;
+    }
+
+    private static boolean gemHolder(ServerPlayer player) {
+        return Protection.isGemStack(player.getOffhandItem()) || Protection.isGemStack(player.getMainHandItem());
     }
 }

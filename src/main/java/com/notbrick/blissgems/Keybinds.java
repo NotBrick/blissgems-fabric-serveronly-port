@@ -25,7 +25,7 @@ final class Keybinds {
         return switch (type) {
             case "astra" -> List.of("Astral Daggers", "Astral Projection", "Dimensional Drift", "Dimensional Void");
             case "fire" -> List.of("Fireball", "Campfire", "Crisp", "Meteor Shower");
-            case "flux" -> List.of("Flux Beam", "Ground", "Flashbang", "Kinetic Burst");
+            case "flux" -> List.of("Flux Beam", "Ground", "Flashbang", "Kinetic Burst", "Static Burst");
             case "life" -> List.of("Heart Drainer", "Circle of Life", "Vitality Vortex", "Heart Lock");
             case "puff" -> List.of("Dash", "Breezy Bash", "Group Bash", "Updraft");
             case "speed" -> List.of("Blur", "Speed Storm", "Terminal Velocity", "Gale Clouds", "Lightning Backstab");
@@ -83,7 +83,15 @@ final class Keybinds {
                 }
             }
             // Strength and Wealth need Tier 2 for every ability, the rest all but the first.
-            boolean locked = tier < 2 && (i > 0 || type.equals("strength") || type.equals("wealth"));
+            boolean burst = type.equals("flux") && slot == Abilities.Slot.QUINARY;
+            boolean locked = tier < 2 && !burst && (i > 0 || type.equals("strength") || type.equals("wealth"));
+            if (burst && tier < 2) {
+                bindings.forEach((input, bound) -> {
+                    if ("secondary".equalsIgnoreCase(bound) && INPUTS.contains(input)) {
+                        keys.add(label(input));
+                    }
+                });
+            }
             line(player, keys.isEmpty() ? "/bliss ability:" + (i == 0 ? "main" : key) : String.join(" or ", keys),
                     names.get(i) + (locked ? " \u00a78(needs Tier 2)" : ""));
         }
