@@ -16,7 +16,7 @@ import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
-/** bannable, normalise, amplify, autosmelt, enchantlimit, spawnvillager. */
+/** bannable, normalise, amplify, autosmelt, enchantlimit. */
 final class AdminCommands {
     static void add(LiteralArgumentBuilder<CommandSourceStack> root) {
         root.then(Commands.literal("bannable").requires(AdminCommands::isAdmin)
@@ -110,19 +110,6 @@ final class AdminCommands {
                                     "\u00a7aSet enchantment limit for \u00a7e" + name + "\u00a7a to \u00a7e" + max));
                             return 1;
                         }))));
-
-        root.then(Commands.literal("spawnvillager").requires(AdminCommands::isAdmin)
-                .then(Commands.argument("type", StringArgumentType.word())
-                        .suggests((context, builder) ->
-                                SharedSuggestionProvider.suggest(List.of("mace1", "mace2", "mace3"), builder))
-                        .executes(context -> {
-                            ServerPlayer player = context.getSource().getPlayerOrException();
-                            String type = StringArgumentType.getString(context, "type");
-                            boolean ok = Merchants.spawn(Fx.level(player), player.position(), type) != null;
-                            Fx.tell(player, ok ? "\u00a7aSpawned custom merchant: \u00a7e" + type
-                                    : "\u00a7cUnknown villager type. Options: mace1, mace2, mace3");
-                            return ok ? 1 : 0;
-                        })));
     }
 
     // ---- news and hearts ----
@@ -138,7 +125,6 @@ final class AdminCommands {
                 "\u00a7d\u2726 \u00a75\u00a7lCOMBAT & WORLD RULES:",
                 "  \u00a77\u2022 Ender Pearl Cooldown: \u00a7e" + Config.getInt("combat.ender-pearl-cooldown-seconds", 15) + "s",
                 "  \u00a77\u2022 Tempered Mace: \u00a7660s Combat CD",
-                "  \u00a77\u2022 Merchants: \u00a7e1 Trade per item per player \u00a77| \u00a7dShift+RClick for Soul Form",
                 "", "\u00a76\u00a7l=====================================================")) {
             source.sendSystemMessage(Component.literal(line));
         }

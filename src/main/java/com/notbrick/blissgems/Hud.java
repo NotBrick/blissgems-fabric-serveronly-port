@@ -19,7 +19,11 @@ final class Hud {
         if (!GemItems.isGem(gem)) {
             gem = GemItems.idOf(player.getOffhandItem());
         }
+        boolean edge = Relics.holdingEdge(player);
         if (!GemItems.isGem(gem)) {
+            if (edge) {
+                send(player, prismatic(player));
+            }
             return;
         }
         for (Gem any : Gems.all()) {
@@ -42,9 +46,17 @@ final class Hud {
         if (PlayerData.energy(player) == 0) {
             line = line.isEmpty() ? "\u00a7c\u00a7lBROKEN" : "\u00a7c\u00a7lBROKEN \u00a78| " + line;
         }
+        if (edge) {
+            line = line.isEmpty() ? prismatic(player) : line + " \u00a78| " + prismatic(player);
+        }
         if (!line.isEmpty()) {
             send(player, line);
         }
+    }
+
+    private static String prismatic(ServerPlayer player) {
+        int left = Gems.RELICS.beamSeconds(player);
+        return "\u00a7b\u2726 " + (left > 0 ? "\u00a7c" + left + "s" : "\u00a7aReady");
     }
 
     private static String astra(ServerPlayer player, boolean tier2) {

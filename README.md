@@ -18,12 +18,12 @@ Players join with a vanilla client and the resource pack. No client mod.
 
 Click abilities are on by default. Toggle them with `/bliss toggle_click`. Clicks only count with the gem in your **main hand**.
 
-| Input | Tier |
+| Input | Puff ability | Tier |
 |---|---|---|
-| Right click | 1 |
-| Shift + right click | 2 |
-| Left click (air or block) | 2 |
-| Shift + left click (air or block) | 2 |
+| Right click | Dash | 1 |
+| Shift + right click | Breezy Bash | 2 |
+| Left click (air or block) | Group Bash | 2 |
+| Shift + left click (air or block) | Updraft | 2 |
 
 Hitting an entity never fires a left-click ability.
 
@@ -72,6 +72,7 @@ The earlier `config/blissgems.properties` is no longer read.
 | Command | Who |
 |---|---|
 | `/bliss` or `/bliss menu` | everyone (admins get the control screen) |
+| `/keybinds` | everyone: which click runs each of your gem's abilities |
 | `/bliss info`, `energy` | everyone |
 | `/bliss toggle_click` | everyone |
 | `/bliss trust <player>` / `untrust <player>` | everyone |
@@ -100,22 +101,29 @@ The earlier `config/blissgems.properties` is no longer read.
 - [x] Click abilities and offhand swapping
 - [x] Gem protection (drop, storage, death, one-gem limit)
 - [x] First gem, `/bliss smp start`, energy bottle and withdraw, upgrader, trader
-- [x] Astra, Fire
-- [x] Life
-- [x] Flux
-- [x] Strength
-- [x] Speed, Wealth
-- [ ] Gold Gem
+- [ ] Astra, Fire (code written, needs in-game testing)
+- [ ] Life (code written, needs in-game testing)
+- [ ] Flux
+- [ ] Strength (code written, needs in-game testing)
+- [ ] Speed, Wealth (code written, needs in-game testing)
+- [ ] Gold
+- [x] Gems are nautilus shells, item owners
+- [ ] Puff enchants, sculk immunity, landing effects
 - [x] Recipes, combat rules, auto-enchants, enchant limits, ability rebinding
-- [x] Repair Kit, Revive Beacon, Prismatic Edge
-- [x] Spawn Beacon, Restoration Book (simple animation), Tempered Mace
-- [ ] Mace villagers, villager souls, Wealth discount
-- [x] Ritual animations: first gem, reroll, Restoration, Revive Beacon
-- [x] Stats, achievements, most remaining commands
-- [x] /bliss player and admin screens, including the config editor
-- [x] /news, /fixhearts, /fixedhearts
+- [ ] Repair Kit, Revive Beacon, Prismatic Edge (code written, needs in-game testing)
+- [ ] Spawn Beacon, Restoration Book (simple animation), Tempered Mace (needs in-game testing)
+- [x] Wealth villager discount (needs testing)
+- [x] Ritual animations: first gem, reroll, Restoration, Revive Beacon (needs testing)
+- [x] Stats, achievements, most remaining commands (needs testing)
+- [x] /bliss player and admin screens, including the config editor (needs testing)
+- [x] /news, /fixhearts, /fixedhearts (needs testing)
 - [ ] Gold commands (they need the Gold gem), regions
+- [ ] BlissMythics
+
+## Build
+
+Push to GitHub and download the `blissgems-fabric` artifact from **Actions**. Or run `gradle build` with JDK 25 and Gradle 9.9; the jar is in `build/libs/`.
 
 ## Credits and license
 
-BlissGems is by [ItzJustNett](https://github.com/ItzJustNett/blissgems). The original is **All Rights Reserved**. This is simply a recode of its paper version to work on fabric servers without requiring players to install a mod, hence much simpler for players to set up and use.
+BlissGems is by [ItzJustNett](https://github.com/ItzJustNett/blissgems). The original is **All Rights Reserved**, and this port keeps that license. Get the author's permission before redistributing it.

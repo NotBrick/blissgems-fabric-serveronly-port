@@ -203,8 +203,7 @@ final class GemItems {
             CompoundTag paper = tag.getCompoundOrEmpty("PublicBukkitValues").copy();
             String id = tag.getStringOr(ID_KEY, paper.getStringOr(ID_KEY, ""));
             Definition def = definitions.get(id);
-            // Villager souls carry their merchant in their data, which this cannot translate.
-            if (def == null || id.equals("villager_soul")) {
+            if (def == null) {
                 continue;
             }
             ItemStack fresh = create(id, energy);

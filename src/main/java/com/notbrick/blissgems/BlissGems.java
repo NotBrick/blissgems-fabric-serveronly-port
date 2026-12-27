@@ -25,7 +25,7 @@ public final class BlissGems implements ModInitializer {
         Gems.WEALTH.register();
         Gems.RELICS.register();
         Gems.RITES.register();
-        Merchants.register();
+        Gems.WEALTH.registerDiscount();
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> BlissCommands.register(dispatcher));
 
         ServerLifecycleEvents.SERVER_STARTED.register(PlayerData::load);

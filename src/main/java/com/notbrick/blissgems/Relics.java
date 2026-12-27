@@ -198,6 +198,16 @@ final class Relics extends Gem {
         return GemItems.idOf(player.getMainHandItem()).equals("prismatic_edge");
     }
 
+    static boolean holdingEdge(ServerPlayer player) {
+        return edge(player);
+    }
+
+    /** Whole seconds until the beam can fire again, or 0. */
+    int beamSeconds(ServerPlayer player) {
+        long left = beamReady.getOrDefault(player.getUUID(), 0L) - Fx.level(player).getGameTime();
+        return left > 0 ? (int) ((left + 19) / 20) : 0;
+    }
+
     /** Sneak and left click. */
     void beam(ServerPlayer player) {
         if (!edge(player) || !player.isShiftKeyDown()) {

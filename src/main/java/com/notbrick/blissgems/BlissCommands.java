@@ -192,6 +192,8 @@ final class BlissCommands {
 
         AdminCommands.register(dispatcher);
 
+        Keybinds.register(dispatcher);
+
         LiteralCommandNode<CommandSourceStack> node = dispatcher.register(root);
         dispatcher.register(Commands.literal("bg").redirect(node));
         dispatcher.register(Commands.literal("gems").redirect(node));

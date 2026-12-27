@@ -1,5 +1,8 @@
 package com.notbrick.blissgems;
 
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.Merchant;
+import net.minecraft.world.InteractionHand;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -283,6 +286,25 @@ final class WealthGem extends Gem {
         for (EquipmentSlot slot : ARMOR) {
             revert(player.getItemBySlot(slot));
         }
+    }
+
+    /** Cheaper trades for a Wealth owner, set just before the trading screen opens. */
+    void registerDiscount() {
+        UseEntityCallback.EVENT.register((user, level, hand, entity, hit) -> {
+            if (user instanceof ServerPlayer player && hand == InteractionHand.MAIN_HAND
+                    && entity instanceof Merchant merchant && merchant.getTradingPlayer() == null
+                    && active(player)) {
+                int tier = tier(player);
+                double off = Config.getDouble("passives.wealth.tier" + tier + ".villager-discount",
+                        tier == 1 ? 0.1 : 0.2);
+                // Vanilla adds its own reputation discounts on top when the screen opens.
+                for (MerchantOffer offer : merchant.getOffers()) {
+                    offer.resetSpecialPriceDiff();
+                    offer.addToSpecialPriceDiff(-(int) Math.floor(offer.getBaseCostA().getCount() * off));
+                }
+            }
+            return InteractionResult.PASS;
+        });
     }
 
     // ---- passives ----

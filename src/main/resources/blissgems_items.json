@@ -91,17 +91,6 @@
    "§efor raw Energy."
   ]
  },
- "villager_soul": {
-  "item": "nether_star",
-  "model": 8002,
-  "name": "§d§lVillager Soul",
-  "lore": [
-   "§7An essence encapsulating a merchant.",
-   "",
-   "§eShift + Right-Click block to release.",
-   "§8Preserves all trade history and limits."
-  ]
- },
  "astra_gem_t1": {
   "item": "nautilus_shell",
   "model": 1001,
