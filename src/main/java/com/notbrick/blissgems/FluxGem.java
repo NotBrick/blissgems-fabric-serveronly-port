@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import com.notbrick.blissgems.mixin.EntityAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -591,7 +592,7 @@ final class FluxGem extends Gem {
     float outgoing(ServerPlayer attacker, LivingEntity victim, DamageSource source, float amount) {
         Entity arrow = source.getDirectEntity();
         // Release Static Burst on a real swing that can land, not on ability damage or a hit in immunity frames.
-        if (arrow == attacker && !Fx.abilityDamage && victim.invulnerableTime <= 10
+        if (arrow == attacker && !Fx.abilityDamage && ((EntityAccessor) victim).blissgems$invulnerableTime() <= 10
                 && !ABSORBING.contains(attacker.getUUID())) {
             Double stored = STORED.remove(attacker.getUUID());
             if (stored != null) {
@@ -628,7 +629,7 @@ final class FluxGem extends Gem {
     float incoming(ServerPlayer victim, DamageSource source, float amount) {
         UUID id = victim.getUUID();
         if (ABSORBING.contains(id) && source.getEntity() != null && source.getEntity() != victim
-                && victim.invulnerableTime <= 10) {
+                && ((EntityAccessor) victim).blissgems$invulnerableTime() <= 10) {
             double cap = Config.getDouble("abilities.flux-static-burst.max-bonus", 20.0);
             STORED.put(id, Math.min(cap, STORED.getOrDefault(id, 0.0) + amount));
         }
