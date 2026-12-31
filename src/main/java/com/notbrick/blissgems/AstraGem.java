@@ -371,6 +371,7 @@ final class AstraGem extends Gem {
         tag.store("profile", ResolvableProfile.CODEC, ResolvableProfile.createResolved(player.getGameProfile()));
         tag.putBoolean("immovable", true);
         tag.putBoolean("hide_description", true);
+        tag.putBoolean("Invulnerable", true);
         body.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
         body.setPos(origin.x, origin.y, origin.z);
         body.setYRot(player.getYRot());
@@ -379,7 +380,6 @@ final class AstraGem extends Gem {
         body.setYBodyRot(player.getYRot());
         body.setCustomName(Component.literal(player.getScoreboardName()));
         body.setCustomNameVisible(true);
-        body.setInvulnerable(true);
         body.setNoGravity(true);
         for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST,
                 EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
