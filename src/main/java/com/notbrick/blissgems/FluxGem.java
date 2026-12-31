@@ -200,7 +200,8 @@ final class FluxGem extends Gem {
         if (ticks % 20 == 0) {
             double hurt = next > 181 ? 10 : next > 161 ? 8 : next > 141 ? 6 : next > 121 ? 4 : next > 101 ? 2 : 0;
             if (hurt > 0) {
-                Fx.trueDamage(player, player, hurt);
+                Fx.trueDamage(player, player, hurt
+                        * Config.getDouble("abilities.flux-beam.overcharge-self-damage-multiplier", 1.0));
             }
         }
         if (beam < 100 && next >= 100) {
@@ -229,11 +230,12 @@ final class FluxGem extends Gem {
             return;
         }
         double charge = charge(player);
-        if (charge >= 10) {
+        int minimum = Config.getInt("abilities.flux-beam.min-charge", 10);
+        if (charge >= minimum) {
             fire(player, charge);
         } else if (CHARGING.contains(player.getUUID())) {
             Abilities.tell(player, String.format(Locale.ROOT,
-                    "\u00a7b\u26a1 \u00a7oCharging Flux Beam in progress... (%.1f%% / 10%% min to fire)", charge));
+                    "\u00a7b\u26a1 \u00a7oCharging Flux Beam in progress... (%.1f%% / %d%% min to fire)", charge, minimum));
         } else if (watts(player) <= 0) {
             Abilities.tell(player, "\u00a7c\u00a7lYour Flux Gem has 0 Watts! \u00a77Use \u00a7f/bliss charge \u00a77to "
                     + "open the charging station and insert conductive fuels.");
@@ -241,13 +243,13 @@ final class FluxGem extends Gem {
             CHARGING.add(player.getUUID());
             TICKS.put(player.getUUID(), 0);
             Abilities.tell(player, "\u00a7b\u26a1 \u00a7oCharging Flux Beam from battery... "
-                    + "Right-click again once charged (min 10%) to fire!");
+                    + "Right-click again once charged (min " + minimum + "%) to fire!");
             Fx.soundTo(player, "block.beacon.ambient", 0.7, 1.5);
         }
     }
 
     private static void fire(ServerPlayer player, double charge) {
-        LivingEntity target = Fx.lookingAt(player, 30, 0.3, entity -> true);
+        LivingEntity target = Fx.lookingAt(player, Config.getDouble("abilities.flux-beam.range", 30), 0.3, entity -> true);
         if (target == null) {
             Abilities.tell(player, "\u00a7cNo target found!");
             return;
@@ -372,7 +374,7 @@ final class FluxGem extends Gem {
         if (!Abilities.canUse(player, "flux-ground")) {
             return;
         }
-        LivingEntity target = Fx.lookingAt(player, 20, 0.3, entity -> true);
+        LivingEntity target = Fx.lookingAt(player, Config.getDouble("abilities.flux-ground.range", 20), 0.3, entity -> true);
         if (target == null) {
             Abilities.tell(player, "\u00a7cNo target found!");
             return;
@@ -383,9 +385,12 @@ final class FluxGem extends Gem {
             return;
         }
         int seconds = Config.getInt("abilities.durations.flux-ground-freeze", 5);
-        Fx.effect(target, "slowness", seconds * 20, 3, false, true);
-        Fx.effect(target, "mining_fatigue", seconds * 20, 1, false, true);
-        Fx.effect(target, "weakness", seconds * 20, 0, false, true);
+        Fx.effectLevel(target, "slowness", seconds * 20, "abilities.flux-ground.slowness-level", 4,
+                false, true);
+        Fx.effectLevel(target, "mining_fatigue", seconds * 20, "abilities.flux-ground.mining-fatigue-level", 2,
+                false, true);
+        Fx.effectLevel(target, "weakness", seconds * 20, "abilities.flux-ground.weakness-level", 1,
+                false, true);
         target.setInvulnerableTime(0);
         ServerLevel level = Fx.level(target);
         if (target instanceof ServerPlayer victim) {
@@ -434,8 +439,10 @@ final class FluxGem extends Gem {
         ServerLevel level = Fx.level(player);
         int hit = 0;
         for (LivingEntity entity : Fx.enemies(player, player.position(), radius)) {
-            Fx.effect(entity, "blindness", seconds * 20, 0, false, true);
-            Fx.effect(entity, "nausea", seconds * 20, 1, false, true);
+            Fx.effectLevel(entity, "blindness", seconds * 20, "abilities.flux-flashbang.blindness-level", 1,
+                    false, true);
+            Fx.effectLevel(entity, "nausea", seconds * 20, "abilities.flux-flashbang.nausea-level", 2,
+                    false, true);
             Fx.particles(level, Fx.dust(0xFFFFFF, 1.5), entity.position().add(0, 1, 0), 80, 0.5, 0.8, 0.5, 0);
             if (entity instanceof ServerPlayer victim) {
                 Abilities.tell(victim, "\u00a7f\u00a7lFLASHBANGED! \u00a77You are blinded!");
@@ -468,7 +475,7 @@ final class FluxGem extends Gem {
             }
             Vec3 away = entity.position().subtract(origin);
             away = away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 0) : away.normalize();
-            Fx.velocity(entity, new Vec3(away.x, 0.5, away.z).scale(knockback));
+            Fx.velocity(entity, new Vec3(away.x, Config.getDouble("abilities.flux-kinetic-burst.lift", 0.5), away.z).scale(knockback));
             hit++;
         }
         Fx.particles(level, "sonic_boom", origin.add(0, 1, 0), 10, 1.0, 0.5, 1.0, 0);

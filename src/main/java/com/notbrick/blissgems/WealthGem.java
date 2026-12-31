@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -96,8 +97,9 @@ final class WealthGem extends Gem {
         return Config.getInt("abilities.durations." + key, 10);
     }
 
-    private static ServerPlayer target(ServerPlayer player, String refusal) {
-        LivingEntity found = Fx.lookingAt(player, 15, 0, entity -> entity instanceof ServerPlayer);
+    private static ServerPlayer target(ServerPlayer player, String key, String refusal) {
+        LivingEntity found = Fx.lookingAt(player, Config.getDouble("abilities." + key + ".range", 15), 0.3,
+                entity -> entity instanceof ServerPlayer);
         if (!(found instanceof ServerPlayer target)) {
             Abilities.tell(player, "\u00a7cNo player target found!");
             return null;
@@ -117,7 +119,8 @@ final class WealthGem extends Gem {
         if (!Abilities.canUse(player, "wealth-unfortunate")) {
             return;
         }
-        ServerPlayer target = target(player, "\u00a7c\u00a7lYou cannot use Unfortunate on a trusted player!");
+        ServerPlayer target = target(player, "wealth-unfortunate",
+                "\u00a7c\u00a7lYou cannot use Unfortunate on a trusted player!");
         if (target == null) {
             return;
         }
@@ -143,7 +146,8 @@ final class WealthGem extends Gem {
         if (!Abilities.canUse(player, "wealth-item-lock")) {
             return;
         }
-        ServerPlayer target = target(player, "\u00a7c\u00a7lYou cannot use Item Lock on a trusted player!");
+        ServerPlayer target = target(player, "wealth-item-lock",
+                "\u00a7c\u00a7lYou cannot use Item Lock on a trusted player!");
         if (target == null) {
             return;
         }
@@ -155,6 +159,8 @@ final class WealthGem extends Gem {
         int seconds = duration("wealth-item-lock");
         UUID id = target.getUUID();
         locked.put(id, held.copy());
+        // Cuts off a bow already drawn or food already being eaten.
+        target.stopUsingItem();
         Scheduler.later(seconds * 20, () -> {
             if (locked.remove(id) != null) {
                 Abilities.tell(target, "\u00a7a\u00a7oItem Lock has worn off.");
@@ -175,8 +181,10 @@ final class WealthGem extends Gem {
         }
         int seconds = duration("wealth-rich-rush");
         UUID id = player.getUUID();
-        Fx.effect(player, MobEffects.HASTE, seconds * 20, 2, false, true);
-        Fx.effect(player, MobEffects.LUCK, seconds * 20, 3, false, true);
+        Fx.effectLevel(player, MobEffects.HASTE, seconds * 20, "abilities.wealth-rich-rush.haste-level", 3,
+                false, true);
+        Fx.effectLevel(player, MobEffects.LUCK, seconds * 20, "abilities.wealth-rich-rush.luck-level", 4,
+                false, true);
         richRush.add(id);
         Scheduler.later(seconds * 20, () -> {
             if (richRush.remove(id)) {
@@ -246,7 +254,8 @@ final class WealthGem extends Gem {
             }
             int level = EnchantmentHelper.getItemEnchantmentLevel(holder, stack);
             tag.putInt(AMP + name, level);
-            EnchantmentHelper.updateEnchantments(stack, enchantments -> enchantments.set(holder, level + 1));
+            EnchantmentHelper.updateEnchantments(stack, enchantments -> enchantments.set(holder,
+                    level + Config.getInt("abilities.wealth-amplification.bonus-levels", 1)));
             changed = true;
         }
         if (changed) {
@@ -381,8 +390,22 @@ final class WealthGem extends Gem {
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
                 !(source.getEntity() instanceof ServerPlayer attacker && fails(attacker, "attack")));
 
-        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
-                !(player instanceof ServerPlayer serverPlayer && fails(serverPlayer, "block-break")));
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
+            if (!(player instanceof ServerPlayer serverPlayer)) {
+                return true;
+            }
+            if (isLocked(serverPlayer, serverPlayer.getMainHandItem())) {
+                refuse(serverPlayer);
+                return false;
+            }
+            return !fails(serverPlayer, "block-break");
+        });
+
+        // Melee with a locked weapon.
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
+                player instanceof ServerPlayer serverPlayer
+                        && isLocked(serverPlayer, serverPlayer.getMainHandItem())
+                        ? refuse(serverPlayer) : InteractionResult.PASS);
 
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
             if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel) {
@@ -431,9 +454,10 @@ final class WealthGem extends Gem {
         return InteractionResult.FAIL;
     }
 
-    private boolean isLocked(ServerPlayer player, ItemStack stack) {
+    boolean isLocked(ServerPlayer player, ItemStack stack) {
         ItemStack item = locked.get(player.getUUID());
-        if (item == null || !ItemStack.isSameItemSameComponents(item, stack)) {
+        // Type and name only: durability and gem auto-enchants change the rest while the lock runs.
+        if (item == null || !stack.is(item.getItem()) || !stack.getHoverName().equals(item.getHoverName())) {
             return false;
         }
         Abilities.tell(player, "\u00a7c\u00a7oThis item is locked!");

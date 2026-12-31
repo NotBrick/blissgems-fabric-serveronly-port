@@ -159,12 +159,14 @@ final class LifeGem extends Gem {
         if (!Abilities.canUse(player, "life-drainer")) {
             return;
         }
-        LivingEntity target = target(player, 15, "\u00a7c\u00a7oYou cannot Heart Drain a trusted player!");
+        LivingEntity target = target(player, Config.getInt("abilities.life-drainer.range", 15),
+                "\u00a7c\u00a7oYou cannot Heart Drain a trusted player!");
         if (target == null) {
             return;
         }
         int seconds = duration("life-drainer");
-        Fx.effect(target, MobEffects.WITHER, seconds * 20, 1, false, true);
+        Fx.effectLevel(target, MobEffects.WITHER, seconds * 20, "abilities.life-drainer.wither-level", 2,
+                false, true);
         double steal = Config.getDouble("abilities.life-drainer.steal-hp", 4.0);
         if (steal > 0 && target.getHealth() > 0) {
             double drained = Math.min(steal, target.getHealth());
@@ -211,7 +213,8 @@ final class LifeGem extends Gem {
             }
             modify(player, CIRCLE, up);
             changed.add(player);
-            Fx.effect(player, MobEffects.REGENERATION, 40, 1, true, true);
+            Fx.effectLevel(player, MobEffects.REGENERATION, 40, "abilities.life-circle.regen-level", 2,
+                    true, true);
             Vec3 center = player.position();
             for (LivingEntity other : Fx.living(Fx.level(player), center, radius)) {
                 if (other == player) {
@@ -222,11 +225,13 @@ final class LifeGem extends Gem {
                     modify(friend, CIRCLE, trusted ? up : -down);
                     changed.add(friend);
                     if (trusted) {
-                        Fx.effect(friend, MobEffects.REGENERATION, 40, 1, true, true);
+                        Fx.effectLevel(friend, MobEffects.REGENERATION, 40,
+                                "abilities.life-circle.regen-level", 2, true, true);
                         continue;
                     }
                 }
-                Fx.effect(other, MobEffects.WITHER, 40, 0, false, true);
+                Fx.effectLevel(other, MobEffects.WITHER, 40, "abilities.life-circle.wither-level", 1,
+                        false, true);
             }
             changed.removeIf(member -> {
                 boolean gone = member != player
@@ -264,7 +269,8 @@ final class LifeGem extends Gem {
         String biome = Fx.level(player).getBiome(player.blockPosition()).getRegisteredName()
                 .toUpperCase(Locale.ROOT);
         for (Map.Entry<String, Integer> effect : biomeEffects(biome)) {
-            Fx.effect(player, effect.getKey(), seconds * 20, effect.getValue(), true, true);
+            Fx.effect(player, effect.getKey(), seconds * 20,
+                    Math.max(0, effect.getValue() + Config.getInt("abilities.life-vitality-vortex.level-bonus", 0)), true, true);
         }
         Vec3 at = player.position();
         Fx.particles(Fx.level(player), Fx.dust(PINK, 1.5), at.add(0, 1, 0), 50, 1, 1, 1, 0);

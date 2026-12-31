@@ -25,8 +25,6 @@ import net.minecraft.world.item.ItemStack;
 
 /** stats, achievements, trusted, whoowns, reroll, giveitem, transfer, clearcds, nocdtoggle. */
 final class MoreCommands {
-    private static final List<String> ITEMS = List.of("energy_bottle", "gem_trader", "gem_fragment",
-            "gem_upgrader", "repair_kit", "revive_beacon", "restoration_book", "prismatic_edge");
     private static final Set<String> TRANSFERABLE =
             Set.of("gem_trader", "gem_upgrader", "energy_bottle", "repair_kit");
     private static final String RULE = "\u00a76\u00a7m" + "\u2550".repeat(40);
@@ -84,7 +82,8 @@ final class MoreCommands {
         root.then(Commands.literal("giveitem").requires(MoreCommands::isAdmin)
                 .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("item", StringArgumentType.word())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(ITEMS, builder))
+                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                        GemItems.ids().stream().filter(id -> !GemItems.isGem(id)), builder))
                                 .executes(context -> giveItem(context, 1))
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(1, 64))
                                         .executes(context -> giveItem(context,
@@ -305,8 +304,8 @@ final class MoreCommands {
     private static int giveItem(CommandContext<CommandSourceStack> context, int amount) throws CommandSyntaxException {
         ServerPlayer target = EntityArgument.getPlayer(context, "player");
         String id = StringArgumentType.getString(context, "item").toLowerCase(Locale.ROOT);
-        if (!ITEMS.contains(id) || GemItems.create(id, 0).isEmpty()) {
-            reply(context, "\u00a7cAvailable items: " + String.join(", ", ITEMS));
+        if (GemItems.isGem(id) || GemItems.create(id, 0).isEmpty()) {
+            reply(context, "\u00a7cAvailable items: " + String.join(", ", GemItems.ids().stream().filter(other -> !GemItems.isGem(other)).toList()));
             return 0;
         }
         // One at a time: some of these do not stack.

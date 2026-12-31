@@ -31,7 +31,6 @@ final class Rites extends Gem {
     private final Map<UUID, Saved> reviving = new HashMap<>();
     private final Map<UUID, Long> restoring = new HashMap<>();
     private final Map<UUID, String> pending = new HashMap<>();
-    private final Map<UUID, Long> maceReady = new HashMap<>();
     private long beaconTossed;
     private UUID beaconTosser;
 
@@ -338,36 +337,6 @@ final class Rites extends Gem {
         return restoring.containsKey(victim.getUUID());
     }
 
-    // ---- tempered mace ----
-
-    /** Twice the durability. */
-    @Override
-    void tick(ServerPlayer player) {
-        ItemStack held = player.getMainHandItem();
-        if (player.tickCount % 20 == 0 && GemItems.idOf(held).equals("mace_limited") && held.getMaxDamage() == 500) {
-            held.set(DataComponents.MAX_DAMAGE, 1000);
-        }
-    }
-
-    /** One full strike a minute. */
-    @Override
-    float outgoing(ServerPlayer attacker, LivingEntity victim, DamageSource source, float amount) {
-        if (source.getDirectEntity() != attacker || !GemItems.idOf(attacker.getMainHandItem()).equals("mace_limited")) {
-            return amount;
-        }
-        long now = attacker.level().getGameTime();
-        long ready = maceReady.getOrDefault(attacker.getUUID(), 0L);
-        if (ready > now) {
-            Hud.send(attacker, "\u00a7cTempered Mace Cooldown: \u00a7e" + ((ready - now) / 20 + 1) + "s remaining!");
-            Fx.soundTo(attacker, "item.shield.block", 0.8, 0.8);
-            return 1;
-        }
-        maceReady.put(attacker.getUUID(), now + 1200);
-        Hud.send(attacker, "\u00a76\u26a1 Tempered Mace Strike unleashed! \u00a77(60s cooldown)");
-        Fx.sound(attacker, "block.anvil.land", 0.6, 1.5);
-        return amount;
-    }
-
     @Override
     void stop(MinecraftServer server) {
         // A ritual cut short by shutdown still delivers: the book is already spent.
@@ -381,6 +350,5 @@ final class Rites extends Gem {
         pending.clear();
         reviving.clear();
         restoring.clear();
-        maceReady.clear();
     }
 }

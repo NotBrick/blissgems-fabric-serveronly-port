@@ -173,7 +173,7 @@ final class FireGem extends Gem {
         Charge state = charges.get(player.getUUID());
         int charge = state.charge;
         cancelCharge(player.getUUID());
-        if (charge < 10) {
+        if (charge < Config.getInt("abilities.fire-fireball.min-charge", 10)) {
             Fx.tell(player, "\u00a7c\u00a7oNot enough charge!");
             return;
         }
@@ -185,7 +185,8 @@ final class FireGem extends Gem {
         LargeFireball ball = new LargeFireball(level, player, look, Math.max(1, (int) Math.round(power)));
         Vec3 start = eye.add(look.scale(1.5));
         ball.setPos(start.x, start.y, start.z);
-        ball.setDeltaMovement(look.scale(1.5 + charge / 100.0));
+        ball.setDeltaMovement(look.scale(Config.getDouble("abilities.fire-fireball.speed", 1.5) + charge / 100.0));
+        ball.addTag("blissgems_fireball");
         level.addFreshEntity(ball);
         Fx.sound(player, "entity.blaze.shoot", 1.0, 0.5 + charge / 200.0);
         Fx.particles(level, "flame", eye, 20 + charge / 2, 0.5, 0.5, 0.5, 0.1);
@@ -199,6 +200,13 @@ final class FireGem extends Gem {
             state.task.cancel();
             Displays.remove(state.display);
         }
+    }
+
+    @Override
+    float outgoing(ServerPlayer attacker, LivingEntity victim, DamageSource source, float amount) {
+        Entity direct = source.getDirectEntity();
+        return direct != null && direct.entityTags().contains("blissgems_fireball")
+                ? (float) (amount * Config.getDouble("abilities.fire-fireball.damage-multiplier", 1.0)) : amount;
     }
 
     /** Your own fireball never hurts you. */
@@ -260,7 +268,8 @@ final class FireGem extends Gem {
                 for (LivingEntity target : Fx.living(level, middle, radius)) {
                     if (target == player || Fx.trusted(player, target)) {
                         if (target instanceof ServerPlayer) {
-                            Fx.effect(target, MobEffects.REGENERATION, 40, 3);
+                            Fx.effectLevel(target, MobEffects.REGENERATION, 40,
+                                    "abilities.fire-campfire.regen-level", 4, false, true);
                         }
                         continue;
                     }
@@ -437,7 +446,7 @@ final class FireGem extends Gem {
         }
         UUID id = player.getUUID();
         ServerLevel level = Fx.level(player);
-        BlockHitResult hit = Fx.lookingAtBlock(player, 50);
+        BlockHitResult hit = Fx.lookingAtBlock(player, Config.getDouble("abilities.fire-meteor-shower.range", 50));
         BlockPos block;
         if (hit != null) {
             block = hit.getBlockPos();
@@ -495,12 +504,12 @@ final class FireGem extends Gem {
         Fx.particles(level, "soul_fire_flame", impact, 100, 1.5, 0.9, 1.5, 0.05);
         Fx.sound(level, impact, "entity.generic.explode", 0.6, 1.5);
         Fx.sound(level, impact, "block.lava.pop", 1.0, 0.8);
-        for (LivingEntity living : Fx.enemies(player, impact, 2.5)) {
+        for (LivingEntity living : Fx.enemies(player, impact, Config.getDouble("abilities.fire-meteor-shower.hit-radius", 2.5))) {
             if (living.level() != level) {
                 continue;
             }
             Fx.damage(living, player, damage);
-            living.setRemainingFireTicks(60);
+            living.setRemainingFireTicks(Config.getInt("abilities.fire-meteor-shower.fire-seconds", 3) * 20);
             Fx.particles(living, "flame", 1, 150, 1.2, 0.05);
         }
         float power = (float) Config.getDouble("abilities.fire-meteor-shower.yield", 2.0);

@@ -153,6 +153,7 @@ final class BlissCommands {
 
         root.then(Commands.literal("reload").requires(BlissCommands::isAdmin).executes(context -> {
             boolean ok = Config.load();
+            GemItems.load();
             if (ok) {
                 Recipes.apply(context.getSource().getServer());
             }

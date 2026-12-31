@@ -118,7 +118,7 @@ final class StrengthGem extends Gem {
         Fx.particles(Fx.level(victim), "crit", at, 30, 0.5, 0.5, 0.5, 0.3);
         Fx.particles(Fx.level(victim), "sweep_attack", at, 10, 0.5, 0.5, 0.5, 0);
         Fx.sound(victim, "entity.player.attack.crit", 1.0, 0.7);
-        return (float) Config.getDouble("abilities.strength-chad.bonus-damage", 7.0);
+        return (float) Config.getDouble("abilities.strength-chad.bonus-damage", 4.0);
     }
 
     private void chad(ServerPlayer player) {
@@ -209,13 +209,15 @@ final class StrengthGem extends Gem {
         if (target == null) {
             return;
         }
-        Fx.effect(target, MobEffects.WEAKNESS,
-                Config.getInt("abilities.durations.strength-frailer-weakness", 20) * 20, 0, false, true);
-        Fx.effect(target, MobEffects.WITHER,
-                Config.getInt("abilities.durations.strength-frailer-wither", 40) * 20, 0, false, true);
-        Fx.effect(target, MobEffects.SLOWNESS,
+        Fx.effectLevel(target, MobEffects.WEAKNESS,
+                Config.getInt("abilities.durations.strength-frailer-weakness", 20) * 20,
+                "abilities.strength-frailer.weakness-level", 1, false, true);
+        Fx.effectLevel(target, MobEffects.WITHER,
+                Config.getInt("abilities.durations.strength-frailer-wither", 40) * 20,
+                "abilities.strength-frailer.wither-level", 1, false, true);
+        Fx.effectLevel(target, MobEffects.SLOWNESS,
                 Config.getInt("abilities.durations.strength-frailer-slowness", 20) * 20,
-                Math.max(0, Config.getInt("abilities.strength-frailer.slowness-level", 2) - 1), false, true);
+                "abilities.strength-frailer.slowness-level", 2, false, true);
         Vec3 at = target.position().add(0, 1, 0);
         Fx.particles(Fx.level(target), Fx.dust(RED, 1.5), at, 40, 0.5, 0.8, 0.5, 0);
         Fx.particles(Fx.level(target), "smoke", at, 25, 0.5, 0.8, 0.5, 0.05);

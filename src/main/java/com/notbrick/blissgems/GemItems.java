@@ -1,11 +1,17 @@
 package com.notbrick.blissgems;
 
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.HolderLookup;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.InputStream;
+import org.yaml.snakeyaml.Yaml;
+import net.fabricmc.loader.api.FabricLoader;
 import java.util.UUID;
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,18 +31,158 @@ import net.minecraft.world.item.component.ItemLore;
 
 /** Custom items. Base item and custom_model_data numbers match the plugin, for the resource pack. */
 final class GemItems {
-    record Definition(String item, int model, String name, List<String> lore) {}
+    record Effect(String id, int level, int seconds) {}
+
+    record Definition(String item, int model, String name, List<String> lore, Map<String, Integer> enchantments,
+                      int durability, double bonusDamage, int hitCooldown, List<Effect> hitEffects,
+                      List<Effect> heldEffects, Map<String, Integer> enchantLimits) {
+        /** Changes when the name or lore does, so existing items can be told to update. */
+        int look() {
+            return (name + lore).hashCode();
+        }
+
+        int powers() {
+            return (enchantments.toString() + durability).hashCode();
+        }
+    }
 
     private static final String ID_KEY = "blissgems:item_id";
+    private static final String LOOK_KEY = "blissgems:look";
+    private static final String POWERS_KEY = "blissgems:powers";
+    private static final String ENCHANTED_KEY = "blissgems:enchanted";
     private static Map<String, Definition> definitions = new LinkedHashMap<>();
 
+    /** The bundled items.yml, with config/blissgems/items.yml laid over it key by key. */
     static void load() {
-        try (Reader in = new InputStreamReader(
-                GemItems.class.getResourceAsStream("/blissgems_items.json"), StandardCharsets.UTF_8)) {
-            definitions = new Gson().fromJson(in, new TypeToken<LinkedHashMap<String, Definition>>() {}.getType());
+        Path file = FabricLoader.getInstance().getConfigDir().resolve("blissgems").resolve("items.yml");
+        try (InputStream bundled = GemItems.class.getResourceAsStream("/items.yml")) {
+            byte[] bytes = bundled.readAllBytes();
+            Map<String, Map<String, Object>> items = new Yaml().load(new String(bytes, StandardCharsets.UTF_8));
+            try {
+                if (!Files.exists(file)) {
+                    Files.createDirectories(file.getParent());
+                    Files.write(file, bytes);
+                }
+                Map<String, Map<String, Object>> own = new Yaml().load(Files.readString(file));
+                if (own != null) {
+                    own.forEach((id, values) -> items.computeIfAbsent(id, unused -> new LinkedHashMap<>())
+                            .putAll(values));
+                }
+                definitions = parse(items);
+            } catch (IOException | RuntimeException e) {
+                BlissGems.LOG.error("Could not load {}, keeping the previous items", file, e);
+                if (definitions.isEmpty()) {
+                    definitions = parse(new Yaml().load(new String(bytes, StandardCharsets.UTF_8)));
+                }
+            }
         } catch (IOException e) {
-            throw new IllegalStateException("Could not load blissgems_items.json", e);
+            throw new IllegalStateException("Could not load items.yml", e);
         }
+    }
+
+    private static Map<String, Definition> parse(Map<String, Map<String, Object>> items) {
+        Map<String, Definition> result = new LinkedHashMap<>();
+        items.forEach((id, v) -> {
+            List<String> lore = new java.util.ArrayList<>();
+            if (v.get("lore") instanceof List<?> lines) {
+                lines.forEach(line -> lore.add(colour(String.valueOf(line))));
+            }
+            result.put(id, new Definition(String.valueOf(v.getOrDefault("item", "paper")),
+                    (int) number(v.get("model"), 0), colour(String.valueOf(v.getOrDefault("name", id))), lore,
+                    levels(v.get("enchantments")), (int) number(v.get("durability"), 0),
+                    number(v.get("bonus-damage"), 0), (int) number(v.get("hit-cooldown-seconds"), 0),
+                    effects(v.get("hit-effects")), effects(v.get("held-effects")),
+                    levels(v.get("enchant-limits"))));
+        });
+        return result;
+    }
+
+    private static String colour(String value) {
+        return value.replaceAll("&(?=[0-9a-fk-or])", "\u00a7");
+    }
+
+    private static double number(Object value, double fallback) {
+        return value instanceof Number n ? n.doubleValue() : fallback;
+    }
+
+    private static Map<String, Integer> levels(Object value) {
+        Map<String, Integer> result = new LinkedHashMap<>();
+        if (value instanceof Map<?, ?> map) {
+            map.forEach((key, level) -> result.put(String.valueOf(key), (int) number(level, 0)));
+        }
+        return result;
+    }
+
+    private static List<Effect> effects(Object value) {
+        List<Effect> result = new java.util.ArrayList<>();
+        if (value instanceof List<?> list) {
+            for (Object entry : list) {
+                if (entry instanceof Map<?, ?> map && map.get("effect") != null) {
+                    result.add(new Effect(String.valueOf(map.get("effect")), (int) number(map.get("level"), 1),
+                            (int) number(map.get("seconds"), 3)));
+                }
+            }
+        }
+        return result;
+    }
+
+    static Definition definition(String id) {
+        return definitions.get(id);
+    }
+
+    /** Puts an item's configured enchantments and durability on it, and keeps its name and lore current. */
+    private static void sync(ServerPlayer player, ItemStack stack, String id, Definition def, int energy) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        CompoundTag tag = data.copyTag();
+        boolean look = tag.getIntOr(LOOK_KEY, 0) != def.look();
+        boolean powers = tag.getIntOr(POWERS_KEY, 0) != def.powers();
+        if (!look && !powers) {
+            return;
+        }
+        // Items from before this has no record: leave their name alone the first time.
+        if (look && tag.contains(LOOK_KEY)) {
+            stack.set(DataComponents.CUSTOM_NAME, text(def.name()));
+            List<Component> charges = stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                    .filter(line -> line.getString().startsWith("\u00a77Charges: ")).toList();
+            stack.remove(DataComponents.CUSTOM_MODEL_DATA);
+            applyState(stack, id, def, energy);
+            if (!charges.isEmpty()) {
+                List<Component> lore = new java.util.ArrayList<>(
+                        stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+                lore.addAll(charges);
+                stack.set(DataComponents.LORE, new ItemLore(lore));
+            }
+        }
+        if (powers) {
+            var registry = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+            // Take off the ones a previous version of the config added.
+            for (String name : tag.getStringOr(ENCHANTED_KEY, "").split(",")) {
+                if (!name.isEmpty() && !def.enchantments().containsKey(name)) {
+                    enchant(registry, stack, name, 0);
+                }
+            }
+            def.enchantments().forEach((name, level) -> {
+                enchant(registry, stack, name, level);
+                // So a gem auto-enchant wearing off restores this level and not the old one.
+                if (tag.contains("blissgems:ae_" + name)) {
+                    tag.putInt("blissgems:ae_" + name, level);
+                }
+            });
+            tag.putString(ENCHANTED_KEY, String.join(",", def.enchantments().keySet()));
+            if (def.durability() > 0 && stack.has(DataComponents.MAX_DAMAGE)) {
+                stack.set(DataComponents.MAX_DAMAGE, def.durability());
+            }
+        }
+        tag.putInt(LOOK_KEY, def.look());
+        tag.putInt(POWERS_KEY, def.powers());
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+
+    private static void enchant(HolderLookup.RegistryLookup<Enchantment> registry, ItemStack stack, String name,
+                                int level) {
+        registry.get(ResourceKey.create(Registries.ENCHANTMENT, Identifier.withDefaultNamespace(name)))
+                .ifPresent(holder -> EnchantmentHelper.updateEnchantments(stack,
+                        enchantments -> enchantments.set(holder, level)));
     }
 
     static Set<String> ids() {
@@ -52,6 +198,7 @@ final class GemItems {
         ItemStack stack = new ItemStack(item);
         CompoundTag tag = new CompoundTag();
         tag.putString(ID_KEY, id);
+        tag.putInt(LOOK_KEY, def.look());
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         stack.set(DataComponents.CUSTOM_NAME, text(def.name()));
         applyState(stack, id, def, energy);
@@ -91,7 +238,7 @@ final class GemItems {
             return null;
         }
         Map<String, Object> components = new LinkedHashMap<>();
-        components.put("minecraft:custom_data", Map.of(ID_KEY, id));
+        components.put("minecraft:custom_data", Map.of(ID_KEY, id, LOOK_KEY, def.look()));
         components.put("minecraft:custom_name", Map.of("text", def.name(), "italic", false));
         components.put("minecraft:custom_model_data", Map.of("floats", List.of(def.model())));
         components.put("minecraft:lore",
@@ -156,6 +303,9 @@ final class GemItems {
                     continue;
                 }
                 applyState(stack, id, def, energy);
+            }
+            if (def != null) {
+                sync(player, stack, id, def, energy);
             }
         }
     }

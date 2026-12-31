@@ -348,243 +348,270 @@ passives:
 # ==========================================
 # ABILITIES
 # ==========================================
+# Every number here is read by the mod. Apply changes with /bliss reload.
+#   damage is in health points (2.0 = 1 heart)
+#   "level" is the potion level as shown in game (1 = I, 2 = II). 0 turns that effect off.
 abilities:
-  # Global ability cooldown (in seconds)
-  global-cooldown: 1
-
-  # Specific ability cooldowns (in seconds)
+  # Cooldowns in seconds
   cooldowns:
     astra-daggers: 25
     astra-projection: 75
-    astra-drift: 90  # Dimensional Drift (set when drift ends)
+    astra-drift: 90
     astra-void: 105
-    astra-spook: 10  # Spook sub-ability during projection
-    astra-tag: 15  # Tag sub-ability during projection
     fire-fireball: 60
     fire-campfire: 105
     fire-crisp: 75
     fire-meteor-shower: 105
     flux-ground: 45
     flux-beam: 195
-    flux-conduction: 3  # Copper teleport cooldown
     flux-static-burst: 50
-    puff-double-jump: 5
-    flux-flashbang: 45  # Flashbang AOE blindness
+    flux-flashbang: 45
     flux-kinetic-burst: 65
+    flux-conduction: 3
     life-drainer: 50
     life-circle-of-life: 105
     life-vitality-vortex: 50
     life-heart-lock: 75
+    puff-double-jump: 5
     puff-dash: 20
     puff-breezy-bash: 35
     puff-group-bash: 75
-    puff-launch: 15  # Launch-on-hit passive (Puff gem in main hand)
+    puff-updraft: 10
+    puff-launch: 15
     speed-blur: 35
-    speed-sedative: 60
     speed-storm: 110
     speed-terminal: 55
-    speed-gale-clouds: 60  # Gale Clouds (Quaternary)
-    adrenaline-rush: 180  # T2 only - Speed scales with energy + instant attacks
-    strength-nullify: 50
+    speed-gale-clouds: 60  # also used by Lightning Backstab
+    strength-chad: 10      # Chad Strength, starts when the ability ends
     strength-frailer: 50
     strength-shadow-stalker: 90
-    wealth-pockets: 0  # No cooldown for opening
+    strength-nullify: 50
+    wealth-pockets: 0
     wealth-item-lock: 75
     wealth-unfortunate: 90
     wealth-rich-rush: 540
     wealth-amplification: 180
 
-  # Astra Soul Absorption settings (temporary max hearts on kill)
-  soul-absorption:
-    mob-kill-hearts: 4.0  # HP added on mob kill (4.0 = 2 hearts)
-    player-kill-hearts: 10.0  # HP added on player kill (10.0 = 5 hearts)
-    duration: 60  # Duration in seconds before the bonus hearts expire
-
-  # Astra Projection settings (spectator mode scout)
-  astra-projection:
-    radius: 128  # Maximum distance from origin in blocks (8 chunks)
-
-  # Astra Spook settings
-  astra-spook:
-    radius: 8.0  # Spook AoE radius in blocks
-
-  # Astra Dimensional Void settings
-  astra-void:
-    radius: 10.0  # Void suppression radius in blocks
-
-  # Fire Campfire settings
-  fire-campfire:
-    heal-amount: 0.4  # Health restored per second
-    food-amount: 1  # Food level restored per second
-    radius: 4.0  # Radius of effect in blocks
-    burn-duration: 3  # Seconds enemies burn
-
-  # Fire Crisp settings
-  fire-crisp:
-    radius: 10  # Radius in blocks (sphere) for water evaporation and block scorching
-
-  # Fire Meteor Shower settings
-  fire-meteor-shower:
-    radius: 8.0  # AoE radius of the meteor shower
-    interval-ticks: 10  # Ticks between each meteor (lower = faster rain)
-    yield: 2.0  # Explosion yield per meteor (0 = no explosion)
-    break-blocks: true  # Whether meteor explosions can break blocks
-
-  # Flux Conduction settings
-  flux-conduction:
-    range: 10  # Search radius for copper blocks in blocks
-
-  # Flux Flashbang settings
-  flux-flashbang:
-    radius: 8.0  # AoE radius of the flashbang
-
-  # Flux Static Burst settings
-  flux-static-burst:
-    max-bonus: 20.0  # Most damage (HP) the next hit can gain
-
-  # Flux Kinetic Burst settings
-  flux-kinetic-burst:
-    radius: 6.0  # AoE radius of the knockback burst
-    knockback: 2.5  # Knockback power multiplier
-
-  # Strength Nullify settings
-  strength-nullify:
-    range: 20  # Raycast range in blocks
-
-  # Strength Frailer settings
-  strength-frailer:
-    range: 15  # Raycast range in blocks
-    slowness-level: 2  # Slowness amplifier applied to target (1 = I, 2 = II, ...)
-
-  # Strength Shadow Stalker settings
-  strength-shadow-stalker:
-    duration: 60  # Tracking duration in seconds
-    invisibility-max-range: 2500  # Track invisible targets only within this range
-
-  # Strength Chad Strength settings (passive every-4th-hit)
-  strength-chad:
-    hit-threshold: 4  # Every Nth hit triggers bonus damage
-    bonus-damage: 4.0  # Bonus damage in HP (2 hearts)
-
-  # Fire Charged Fireball settings
-  fire-fireball:
-    charge-duration-ticks: 200  # Ticks to reach full charge (20 = 1s; 200 = 10s)
-    yield-base: 1.5  # Explosion yield at 0% charge
-    yield-per-percent: 0.025  # Yield added per 1% charge (at 100% = yield-base + 100*this)
-
-  # Puff Group Breezy Bash settings
-  puff-group-bash:
-    radius: 10.0
-    knockback: 2.5
-
-  # Life Circle of Life settings
-  life-circle:
-    radius: 8.0
-    max-health-increase: 4.0  # +2 hearts for trusted/self
-    max-health-decrease: 4.0  # -2 hearts for untrusted
-
-  # Life Heart Lock settings
-  life-heart-lock:
-    range: 15
-
-  # Speed Gale Clouds settings (Quaternary)
-  gale-clouds:
-    clouds: 3  # Throwable clouds granted per activation
-    charge-timeout-seconds: 20  # Unthrown clouds expire after this long
-    radius: 3.5  # Cloud radius in blocks
-    duration-seconds: 5  # How long a landed cloud lingers
-    slowness-level: 2  # Slowness II on anyone inside
-    slowness-duration-seconds: 4
-    wind-charge-cooldown-seconds: 8  # Wind charges locked out for hit players
-
-  # Speed Blur settings
-  blur:
-    strikes: 5  # Stored lightning strikes granted per activation
-    charge-timeout-seconds: 30  # Stored strikes expire after this long
-    knockback: 0.4  # Knockback applied per strike (0 = none, 1.5 = old behaviour)
-
-  # Astra Daggers settings
-  astra-daggers:
-    speed: 1.1  # Flight velocity
-    range: 30  # Max travel distance in blocks
-    armor-piercing: 0.35  # Percentage of damage that ignores armor (0.0 = 0%, 1.0 = 100% true damage)
-    glowing-duration-ticks: 60  # Duration in ticks target glows upon hit (20 ticks = 1 second)
-
-  # Speed Storm / Blood Storm settings
-  speed-storm:
-    radius: 8.0  # Field radius in blocks
-    ally-buff-duration: 45  # Duration of Speed and Haste buff to allies
-    enemy-slowness-level: 3  # Slowness applied to enemies
-    damage: 2.0  # Damage per pulse to enemies caught in the storm
-
-  # Ability damage values
-  damage:
-    astra-daggers: 12.0  # 6 hearts (tripled from 4.0)
-    fire-fireball: 9.0
-    flux-beam-base: 10.0  # 2.5x stronger (5 hearts uncharged, up to 15 at 100%)
-    flux-beam-max-armor-damage: 250  # 2.5x stronger
-    flux-shocking: 3.0
-    fire-campfire: 2.0  # Damage per second to enemies in range
-    fire-meteor-shower: 8.0  # Damage per meteor impact
-    life-drainer: 4.0  # Total over 20 seconds
-    puff-dash: 2.0
-    blur: 4.0  # Damage per lightning strike (5 strikes by default)
-    strength-chad-bonus: 4.0  # Chad Strength bonus damage on every 4th hit (2 hearts)
-
-    # ==========================================
-    # MYTHIC & SPECIAL DAMAGE CONFIGS
-    # ==========================================
-    # Auratus Chain Strike Damage
-    auratus-chain: 8.0  # Damage dealt by Auratus chain lightning to chained targets
-
-    # Blood Saws Damage & Vulnerability
-    blood-saws: 6.0  # Base damage dealt by Blood Saws per strike
-    blood-saws-vulnerability-multiplier: 1.25  # Damage multiplier taken while Blood Saws are active (makes user easier to kill)
-
-    # Hemorrhage Damage
-    hemorrhage: 3.0  # Bleed damage per tick to afflicted enemies
-    hemorrhage-interval-ticks: 20  # How often hemorrhage damage applies
-
-    # Spore Damage
-    spore: 2.5  # Poisonous spore cloud damage per tick
-
-    # Speed Storm / Blood Storm Damage
-    speed-storm-damage: 2.0  # Damage to caught enemies
-
-  # Ability durations (in seconds)
+  # How long abilities last, in seconds
   durations:
-    flux-static-burst: 5  # Absorb window in seconds
-    astra-projection: 10  # Spectator mode scout duration
-    astra-drift: 15  # Dimensional Drift invisibility duration
-    astra-void: 12  # Dimensional Void suppression duration
-    astra-spook: 3  # Spook blindness/nausea duration
-    astra-tag: 30  # Tag tracking duration
-    fire-campfire: 15  # How long campfire lasts
-    fire-crisp: 15  # How long Crisp water evaporation lasts
-    fire-meteor-shower: 8  # Duration of meteor rain
+    astra-projection: 10
+    astra-void: 12
+    fire-campfire: 15
+    fire-crisp: 15
+    fire-meteor-shower: 8
     flux-ground-freeze: 3
-    flux-shocking-stun: 1  # Shocking arrow stun duration in seconds
-    flux-flashbang: 5  # Flashbang blindness/nausea duration in seconds
+    flux-shocking-stun: 1
+    flux-static-burst: 5
+    flux-flashbang: 5
+    flux-kinetic-burst: 5
     life-drainer: 20
     life-circle: 10
     life-vitality-vortex: 15
     life-heart-lock: 10
-    strength-frailer-weakness: 20  # Weakness I duration in seconds
-    strength-frailer-wither: 40  # Wither I duration in seconds
-    strength-frailer-slowness: 20  # Slowness duration in seconds
-    strength-shadow-stalker: 60  # Tracking duration in seconds
+    speed-storm: 10
+    terminal-velocity: 10
+    strength-frailer-weakness: 20
+    strength-frailer-wither: 40
+    strength-frailer-slowness: 20
     wealth-unfortunate: 40
+    wealth-item-lock: 10
     wealth-rich-rush: 120
     wealth-amplification: 45
-    wealth-item-lock: 10
-    terminal-velocity: 10  # Terminal Velocity Speed III + Haste II duration
-    adrenaline-rush: 6  # Duration of speed boost + instant attacks
 
-  # Adrenaline Rush settings
-  adrenaline-rush:
-    duration: 6  # Duration in seconds (balanced for PvP)
-    # Speed level scales with player energy (0-10)
-    # Attack speed is set to instant (no cooldown) for the duration
+  # Damage values
+  damage:
+    astra-daggers: 12.0
+    fire-campfire: 2.0          # per second
+    fire-meteor-shower: 8.0     # per meteor
+    flux-beam-base: 10.0        # multiplied by (1 + charge% / 50)
+    flux-beam-max-armor-damage: 250
+    puff-dash: 2.0
+    blur: 4.0                   # per lightning strike
+
+  # ---------- Astra ----------
+  astra-daggers:
+    count: 5                    # 1 to 5
+    speed: 1.1
+    range: 30
+    armor-piercing: 0.35        # share of damage that ignores armour (0.0 - 1.0)
+    glowing-duration-ticks: 60
+    hover-distance: 1.6
+    hover-timeout-ticks: 600     # unthrown daggers vanish after this (20 ticks = 1s)
+    model-data: 12350           # resource pack model
+    model-scale: 1.4
+    model-yaw-offset: 180.0
+  astra-projection:
+    radius: 128
+    body: true                  # leave a copy of the player where they cast it
+  astra-drift:
+    power: 2.8
+    lift: 0.35
+    invisibility: 3             # seconds
+    fall-immunity: 6            # seconds
+  astra-void:
+    radius: 10.0
+    mining-fatigue-level: 2
+    weakness-level: 1
+  soul-capture:
+    max-souls: 2
+  soul-absorption:
+    mob-kill-hearts: 4.0        # HP added
+    player-kill-hearts: 10.0
+    duration: 60
+
+  # ---------- Fire ----------
+  fire-fireball:
+    charge-duration-ticks: 200
+    min-charge: 10              # percent
+    yield-base: 1.5             # explosion size at 0%
+    yield-per-percent: 0.025
+    speed: 1.5
+    damage-multiplier: 1.0      # multiplies all damage the fireball deals
+  fire-campfire:
+    range: 15.0
+    radius: 4.0
+    burn-duration: 3
+    regen-level: 4
+  fire-crisp:
+    radius: 10
+  fire-meteor-shower:
+    radius: 8.0
+    range: 50
+    interval-ticks: 10
+    hit-radius: 2.5
+    fire-seconds: 3
+    yield: 2.0                  # 0 = no explosion
+    break-blocks: true
+
+  # ---------- Flux ----------
+  flux-beam:
+    range: 30
+    min-charge: 10
+    overcharge-self-damage-multiplier: 1.0
+  flux-charging:
+    max-watts: 2000000
+    beam-max-charge: 200.0
+    charge-per-tick: 0.667
+    fuels:                      # watts per item
+      copper-ingot: 1928
+      copper-block: 17352
+      iron-ingot: 106
+      iron-block: 1067
+      diamond: 5202
+      diamond-block: 46819
+      netherite-ingot: 46819
+      netherite-block: 421378
+      wither-skeleton-skull: 112047
+  flux-ground:
+    range: 20
+    slowness-level: 4
+    mining-fatigue-level: 2
+    weakness-level: 1
+  flux-flashbang:
+    radius: 8.0
+    blindness-level: 1
+    nausea-level: 2
+  flux-static-burst:
+    max-bonus: 20.0
+  flux-kinetic-burst:
+    radius: 6.0
+    knockback: 2.5
+    lift: 0.5
+  flux-conduction:
+    range: 10
+
+  # ---------- Life ----------
+  life-drainer:
+    range: 15
+    steal-hp: 4.0
+    wither-level: 2
+  life-circle:
+    radius: 8.0
+    max-health-increase: 4.0
+    max-health-decrease: 4.0
+    regen-level: 2
+    wither-level: 1
+  life-vitality-vortex:
+    level-bonus: 0              # added to every biome effect's level
+  life-heart-lock:
+    range: 15
+
+  # ---------- Puff ----------
+  puff-launch:
+    slam-delay-seconds: 3
+    slam-velocity: 3.5
+  puff-dash:
+    power: 3.2
+    vertical: 0.18
+    hit-radius: 2.5
+  puff-breezy-bash:
+    launch-velocity: 2.0
+    fall-immunity-seconds: 10
+  puff-group-bash:
+    radius: 10.0
+    knockback: 2.5
+    lift: 1.5
+  puff-updraft:
+    radius: 6.0
+    launch-velocity: 3.2
+
+  # ---------- Speed ----------
+  blur:
+    strikes: 5
+    charge-timeout-seconds: 30
+    range: 20
+    hit-radius: 3.5
+    knockback: 0.4
+  speed-storm:
+    radius: 8.0
+    ally-buff-duration: 45
+    ally-speed-level: 3
+    ally-haste-level: 2
+    enemy-slowness-level: 3     # counts from 0 here: 3 = Slowness IV
+    enemy-weakness-level: 2
+  speed-terminal:
+    speed-level: 3
+    haste-level: 5
+  gale-clouds:
+    clouds: 3
+    charge-timeout-seconds: 20
+    radius: 3.5
+    duration-seconds: 5
+    slowness-level: 2
+    slowness-duration-seconds: 4
+    wind-charge-cooldown-seconds: 8
+  speed-backstab:
+    range: 20
+    damage: 6.0                 # true damage
+    wind-charge-cooldown-seconds: 5
+
+  # ---------- Strength ----------
+  strength-chad:
+    duration: 10
+    empowered-hits: 4
+    bonus-damage: 4.0
+  strength-frailer:
+    range: 15
+    weakness-level: 1
+    wither-level: 1
+    slowness-level: 2
+  strength-shadow-stalker:
+    duration: 60
+    invisibility-max-range: 2500
+  strength-nullify:
+    range: 20
+    duration: 8
+
+  # ---------- Wealth ----------
+  wealth-unfortunate:
+    range: 15
+  wealth-item-lock:
+    range: 15
+  wealth-rich-rush:
+    haste-level: 3
+    luck-level: 4
+  wealth-amplification:
+    bonus-levels: 1             # added to each enchantment
 
 # ==========================================
 # AUTO-ENCHANTING (TIER 2 ONLY)

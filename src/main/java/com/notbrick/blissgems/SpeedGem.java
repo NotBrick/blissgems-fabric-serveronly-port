@@ -115,8 +115,9 @@ final class SpeedGem extends Gem {
         ServerLevel level = Fx.level(player);
         double damage = Config.getDouble("abilities.damage.blur", 4.0);
         double knockback = Config.getDouble("abilities.blur.knockback", 1.5);
-        BlockHitResult hit = Fx.lookingAtBlock(player, 20);
-        Vec3 target = hit == null ? player.getEyePosition().add(player.getLookAngle().scale(20))
+        double range = Config.getDouble("abilities.blur.range", 20);
+        BlockHitResult hit = Fx.lookingAtBlock(player, range);
+        Vec3 target = hit == null ? player.getEyePosition().add(player.getLookAngle().scale(range))
                 : new Vec3(hit.getBlockPos().getX() + 0.5, hit.getBlockPos().getY() + 1,
                         hit.getBlockPos().getZ() + 0.5);
         DustParticleOptions dust = Fx.dust(YELLOW, 2.5);
@@ -131,7 +132,7 @@ final class SpeedGem extends Gem {
         Scheduler.later(5, () -> {
             Fx.sound(level, target, "entity.player.attack.sweep", 1.2, 1.4);
             Fx.particles(level, "sweep_attack", target.add(0, 1, 0), 3, 0.6, 0.3, 0.6, 0);
-            for (LivingEntity victim : Fx.enemies(player, target, 3.5)) {
+            for (LivingEntity victim : Fx.enemies(player, target, Config.getDouble("abilities.blur.hit-radius", 3.5))) {
                 Fx.damage(victim, player, damage);
                 Scheduler.later(1, () -> {
                     if (victim.isAlive()) {
@@ -210,11 +211,14 @@ final class SpeedGem extends Gem {
             int slow = Config.getInt("abilities.speed-storm.enemy-slowness-level", 3);
             for (ServerPlayer target : Fx.players(level, center, radius)) {
                 if (target == player || Fx.trusted(player, target)) {
-                    Fx.effect(target, "speed", buff, 2, false, true);
-                    Fx.effect(target, "haste", buff, 1, false, true);
+                    Fx.effectLevel(target, "speed", buff, "abilities.speed-storm.ally-speed-level", 3,
+                            false, true);
+                    Fx.effectLevel(target, "haste", buff, "abilities.speed-storm.ally-haste-level", 2,
+                            false, true);
                 } else {
                     Fx.effect(target, "slowness", 40, slow, false, true);
-                    Fx.effect(target, "weakness", 40, 1, false, true);
+                    Fx.effectLevel(target, "weakness", 40, "abilities.speed-storm.enemy-weakness-level", 2,
+                            false, true);
                 }
             }
         }
@@ -256,8 +260,8 @@ final class SpeedGem extends Gem {
             return;
         }
         int seconds = Config.getInt("abilities.durations.terminal-velocity", 10);
-        Fx.effect(player, "speed", seconds * 20, 2, false, true);
-        Fx.effect(player, "haste", seconds * 20, 4, false, true);
+        Fx.effectLevel(player, "speed", seconds * 20, "abilities.speed-terminal.speed-level", 3, false, true);
+        Fx.effectLevel(player, "haste", seconds * 20, "abilities.speed-terminal.haste-level", 5, false, true);
         Fx.soundTo(player, "entity.lightning_bolt.thunder", 1.5, 2.0);
         Fx.soundTo(player, "entity.breeze.shoot", 1.5, 2.0);
         Fx.soundTo(player, "block.beacon.activate", 1.0, 2.0);
@@ -272,7 +276,8 @@ final class SpeedGem extends Gem {
         Fx.ring(level, Fx.particle("electric_spark"), player.position(), 2.5, 32, 1.0, 4);
         Abilities.usedFor(player, "speed-terminal", seconds);
         Abilities.announce(player, "Terminal Velocity");
-        Abilities.tell(player, "\u00a7e\u00a7l\u26a1 TERMINAL VELOCITY \u00a77- Speed III + Haste V for "
+        Abilities.tell(player, "\u00a7e\u00a7l\u26a1 TERMINAL VELOCITY \u00a77- Speed " + Config.getInt("abilities.speed-terminal.speed-level", 3)
+                + " + Haste " + Config.getInt("abilities.speed-terminal.haste-level", 5) + " for "
                 + seconds + " seconds!");
     }
 
@@ -379,7 +384,7 @@ final class SpeedGem extends Gem {
         if (!Abilities.canUse(player, "speed-gale-clouds")) {
             return;
         }
-        int range = Config.getInt("abilities.speed-4th.range", 20);
+        int range = Config.getInt("abilities.speed-backstab.range", 20);
         LivingEntity found = Fx.lookingAt(player, range, 0.5, entity -> entity instanceof ServerPlayer);
         if (!(found instanceof ServerPlayer target)) {
             Abilities.tell(player, "\u00a7cNo target player found in range (" + range + "m)!");
@@ -407,14 +412,16 @@ final class SpeedGem extends Gem {
         }
         lightning(level, behind);
         Fx.sound(level, behind, "entity.lightning_bolt.thunder", 1.0, 1.2);
-        Fx.trueDamage(target, player, 6.0);
+        double damage = Config.getDouble("abilities.speed-backstab.damage", 6.0);
+        int lock = Config.getInt("abilities.speed-backstab.wind-charge-cooldown-seconds", 5);
+        Fx.trueDamage(target, player, damage);
         Fx.sound(target, "entity.player.hurt", 1.0, 1.0);
-        target.getCooldowns().addCooldown(new ItemStack(Items.WIND_CHARGE), 100);
-        Abilities.tell(target, "\u00a7c\u00a7l\u26a1 Your wind charges have been disabled for 5 seconds!");
+        target.getCooldowns().addCooldown(new ItemStack(Items.WIND_CHARGE), lock * 20);
+        Abilities.tell(target, "\u00a7c\u00a7l\u26a1 Your wind charges have been disabled for " + lock + " seconds!");
         Abilities.tell(target, "\u00a7c\u00a7l\u26a1 " + player.getScoreboardName()
-                + " struck you from behind dealing 3 hearts true damage!");
+                + " struck you from behind dealing " + damage / 2 + " hearts true damage!");
         Abilities.tell(player, "\u00a7b\u00a7l\u26a1 Teleported behind \u00a7f" + target.getScoreboardName()
-                + "\u00a7b dealing \u00a7c3 hearts true damage\u00a7b!");
+                + "\u00a7b dealing \u00a7c" + damage / 2 + " hearts true damage\u00a7b!");
         Abilities.used(player, "speed-gale-clouds");
     }
 

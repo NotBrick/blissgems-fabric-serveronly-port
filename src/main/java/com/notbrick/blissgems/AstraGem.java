@@ -1,5 +1,10 @@
 package com.notbrick.blissgems;
 
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.nbt.CompoundTag;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -46,13 +51,15 @@ final class AstraGem extends Gem {
     }
 
     private record Projection(ServerLevel level, Vec3 origin, float yaw, float pitch, GameType mode,
-                              Scheduler.Task task) {
+                              Entity body, Scheduler.Task task) {
     }
 
     private record Soul(String type, Component name) {
     }
 
-    private static final int MAX_SOULS = 2;
+    private static int maxSouls() {
+        return Config.getInt("abilities.soul-capture.max-souls", 2);
+    }
 
     private final Map<UUID, Volley> volleys = new HashMap<>();
     private final Map<UUID, Integer> daggerStreak = new HashMap<>();
@@ -117,7 +124,8 @@ final class AstraGem extends Gem {
         ServerLevel level = Fx.level(player);
         ItemStack item = daggerItem();
         float scale = (float) Config.getDouble("abilities.astra-daggers.model-scale", 1.4);
-        for (int i = 0; i < 5; i++) {
+        int count = Math.max(1, Math.min(5, Config.getInt("abilities.astra-daggers.count", 5)));
+        for (int i = 0; i < count; i++) {
             Entity dagger = Displays.spawn(level, player.getEyePosition(), item.copy(), scale);
             if (dagger != null) {
                 volley.slot.put(dagger, i);
@@ -316,6 +324,8 @@ final class AstraGem extends Gem {
         PlayerData.setExtra(player, "projection", level.dimension().identifier() + ";" + origin.x + ";" + origin.y
                 + ";" + origin.z + ";" + mode.name());
         PlayerData.save();
+        // Before the switch to spectator, so the copy gets the pose and equipment they had.
+        Entity body = body(player, level, origin);
         player.setGameMode(GameType.SPECTATOR);
         int[] elapsed = {0};
         Scheduler.Task task = Scheduler.every(1, () -> {
@@ -341,10 +351,43 @@ final class AstraGem extends Gem {
             }
             return true;
         });
-        projections.put(id, new Projection(level, origin, player.getYRot(), player.getXRot(), mode, task));
+        projections.put(id, new Projection(level, origin, player.getYRot(), player.getXRot(), mode, body, task));
         Abilities.usedFor(player, "astra-projection", seconds);
         Abilities.announce(player, "Astral Projection");
         Fx.tell(player, "\u00a7d\u00a7oYour soul leaves your body... (" + seconds + "s)");
+    }
+
+    /** A mannequin wearing the player's skin and equipment, standing where their soul left. */
+    private static Entity body(ServerPlayer player, ServerLevel level, Vec3 origin) {
+        if (!Config.getBoolean("abilities.astra-projection.body", true)) {
+            return null;
+        }
+        Entity entity = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("mannequin"))
+                .create(level, EntitySpawnReason.TRIGGERED);
+        if (!(entity instanceof LivingEntity body)) {
+            return null;
+        }
+        CompoundTag tag = new CompoundTag();
+        tag.store("profile", ResolvableProfile.CODEC, ResolvableProfile.createResolved(player.getGameProfile()));
+        tag.putBoolean("immovable", true);
+        tag.putBoolean("hide_description", true);
+        body.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
+        body.setPos(origin.x, origin.y, origin.z);
+        body.setYRot(player.getYRot());
+        body.setXRot(player.getXRot());
+        body.setYHeadRot(player.getYRot());
+        body.setYBodyRot(player.getYRot());
+        body.setCustomName(Component.literal(player.getScoreboardName()));
+        body.setCustomNameVisible(true);
+        body.setInvulnerable(true);
+        body.setNoGravity(true);
+        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+                EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
+            body.setItemSlot(slot, player.getItemBySlot(slot).copy());
+        }
+        Displays.track(body);
+        level.addFreshEntity(body);
+        return body;
     }
 
     private void endProjection(ServerPlayer player) {
@@ -353,6 +396,7 @@ final class AstraGem extends Gem {
             return;
         }
         projection.task().cancel();
+        Displays.remove(projection.body());
         Abilities.end(player, "astra-projection");
         if (player.hasDisconnected()) {
             return; // restored from the saved copy at the next join
@@ -463,8 +507,10 @@ final class AstraGem extends Gem {
             elapsed[0]++;
             if (elapsed[0] % 20 == 0) {
                 for (ServerPlayer target : Fx.enemyPlayers(player, radius)) {
-                    Fx.effect(target, MobEffects.MINING_FATIGUE, 30, 1);
-                    Fx.effect(target, MobEffects.WEAKNESS, 30, 0);
+                    Fx.effectLevel(target, MobEffects.MINING_FATIGUE, 30,
+                            "abilities.astra-void.mining-fatigue-level", 2, false, true);
+                    Fx.effectLevel(target, MobEffects.WEAKNESS, 30,
+                            "abilities.astra-void.weakness-level", 1, false, true);
                 }
             }
             if (elapsed[0] % 4 == 0) {
@@ -604,12 +650,13 @@ final class AstraGem extends Gem {
             return false;
         }
         List<Soul> held = souls.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
-        if (held.size() >= MAX_SOULS) {
-            Fx.tell(player, "\u00a7c\u00a7oYour gem is full! (Max 2 souls)");
+        if (held.size() >= maxSouls()) {
+            Fx.tell(player, "\u00a7c\u00a7oYour gem is full! (Max " + maxSouls() + " souls)");
             return false;
         }
         String type = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath();
-        if (List.of("ender_dragon", "wither", "warden", "armor_stand", "villager", "wandering_trader")
+        if (List.of("ender_dragon", "wither", "warden", "armor_stand", "villager", "wandering_trader",
+                "mannequin")
                 .contains(type)) {
             Fx.tell(player, "\u00a7c\u00a7oThis entity cannot be captured!");
             return false;
@@ -623,7 +670,7 @@ final class AstraGem extends Gem {
         Fx.particles(level, "witch", at, 30, 0.5, 0.5, 0.5, 0);
         Fx.soundTo(player, "block.portal.travel", 0.15, 2.0);
         Fx.tell(player, "\u00a7d\u00a7lSoul Captured! \u00a7d\u00a7oCaptured " + name(soul) + " (" + held.size()
-                + "/2)");
+                + "/" + maxSouls() + ")");
         lastCapture.put(player.getUUID(), System.currentTimeMillis());
         return true;
     }
@@ -679,7 +726,7 @@ final class AstraGem extends Gem {
             return;
         }
         List<Soul> held = souls.getOrDefault(player.getUUID(), List.of());
-        Fx.tell(player, "\u00a7d\u00a7lCaptured Souls \u00a77(" + held.size() + "/" + MAX_SOULS + ")");
+        Fx.tell(player, "\u00a7d\u00a7lCaptured Souls \u00a77(" + held.size() + "/" + maxSouls() + ")");
         held.forEach(soul -> Fx.tell(player, "\u00a78- \u00a7f" + name(soul)));
     }
 

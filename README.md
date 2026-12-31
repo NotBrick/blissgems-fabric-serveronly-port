@@ -113,6 +113,14 @@ With `gems.prevent-drop` on, a gem cannot be dropped, thrown out of the inventor
 
 `config/blissgems/config.yml` uses the plugin's layout and key names, so you can copy your old file in. The one new key is `ability-bindings.offhand-swap`. Apply edits with `/bliss reload`. Changes made from the menus are saved in `overrides.yml`, which wins over `config.yml`.
 
+### Tuning abilities
+
+Everything under `abilities:` in `config.yml` is used: cooldowns, durations, damage, ranges, radii and potion levels, grouped by ability. A level of `0` turns that effect off.
+
+### Items and their powers
+
+`config/blissgems/items.yml` lists every custom item: base item, model number, name and lore, plus optional enchantments, durability, bonus damage, hit cooldown, hit effects, held effects and anvil caps. The comments at the top of the file show the format. Apply with `/bliss reload`.
+
 Some keys from the plugin belong to features that aren't ported and have no effect. The earlier `config/blissgems.properties` is no longer read.
 
 ## Commands

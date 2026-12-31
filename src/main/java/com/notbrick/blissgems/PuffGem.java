@@ -146,11 +146,11 @@ final class PuffGem extends Gem {
         sound(victim, WIND_BURST, 1.0f, 0.8f);
         particles(victim, ParticleTypes.CLOUD, 30, 0.5, 0.5, 0.1);
         Abilities.tell(victim, "\u00a7b\u00a7oYou've been launched into the sky!");
-        Scheduler.later(60, () -> {
+        Scheduler.later(Math.max(1, Config.getInt("abilities.puff-launch.slam-delay-seconds", 3) * 20), () -> {
             if (victim.hasDisconnected()) {
                 return;
             }
-            push(victim, new Vec3(0, -3.5, 0));
+            push(victim, new Vec3(0, -Config.getDouble("abilities.puff-launch.slam-velocity", 3.5), 0));
             sound(victim, SoundEvents.BREEZE_LAND, 1.0f, 0.5f);
             Abilities.tell(victim, "\u00a7c\u00a7oYou're being slammed down!");
         });
@@ -182,7 +182,8 @@ final class PuffGem extends Gem {
             ServerLevel level = (ServerLevel) player.level();
             float damage = (float) Config.getDouble("abilities.damage.puff-dash", 2.0);
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
-                    player.getBoundingBox().inflate(2.5, 2.0, 2.5), entity -> entity != player)) {
+                    player.getBoundingBox().inflate(Config.getDouble("abilities.puff-dash.hit-radius", 2.5), 2.0,
+                            Config.getDouble("abilities.puff-dash.hit-radius", 2.5)), entity -> entity != player)) {
                 if (target instanceof ServerPlayer other && PlayerData.trusts(player, other)) {
                     continue;
                 }
@@ -200,13 +201,14 @@ final class PuffGem extends Gem {
             return;
         }
         Vec3 motion = player.getDeltaMovement();
-        push(player, new Vec3(motion.x, 2.0, motion.z));
+        push(player, new Vec3(motion.x, Config.getDouble("abilities.puff-breezy-bash.launch-velocity", 2.0), motion.z));
         sound(player, SoundEvents.BREEZE_JUMP, 1.0f, 1.0f);
         particles(player, WHITE_DUST, 50, 1.0, 1.0, 0.0);
         particles(player, ParticleTypes.CLOUD, 40, 1.0, 1.0, 0.2);
         UUID id = player.getUUID();
         FALL_IMMUNE.add(id);
-        Scheduler.later(200, () -> FALL_IMMUNE.remove(id));
+        Scheduler.later(Math.max(1, Config.getInt("abilities.puff-breezy-bash.fall-immunity-seconds", 10) * 20),
+                () -> FALL_IMMUNE.remove(id));
         Abilities.used(player, "puff-breezy-bash");
     }
 
@@ -244,7 +246,7 @@ final class PuffGem extends Gem {
                 away = new Vec3(1, 0, 0);
             }
             away = away.normalize().scale(knockback);
-            push(target, new Vec3(away.x, 1.5, away.z));
+            push(target, new Vec3(away.x, Config.getDouble("abilities.puff-group-bash.lift", 1.5), away.z));
             Abilities.tell(target, "\u00a7f\u00a7oA gust of wind blows you away!");
         }
         particles(player, WHITE_DUST, 60, 2.0, 1.0, 0.0);

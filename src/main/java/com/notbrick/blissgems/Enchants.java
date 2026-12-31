@@ -157,17 +157,16 @@ public final class Enchants {
         if (stack.isEmpty()) {
             return;
         }
-        boolean limitedMace = GemItems.idOf(stack).equals("mace_limited");
+        var def = GemItems.definition(GemItems.idOf(stack));
+        Map<String, Integer> own = def != null ? def.enchantLimits() : Map.of();
         boolean enabled = Config.getBoolean("enchant-limiter.enabled", true);
         Map<String, String> limits = Config.getStrings("enchant-limiter.limits");
         EnchantmentHelper.updateEnchantments(stack, enchantments -> {
             for (Holder<Enchantment> holder : List.copyOf(enchantments.keySet())) {
                 String name = holder.unwrapKey().map(key -> key.identifier().getPath()).orElse("");
                 int max = enabled && limits.containsKey(name) ? Integer.parseInt(limits.get(name)) : -1;
-                if (limitedMace && (name.equals("breach") || name.equals("wind_burst"))) {
-                    max = 0;
-                } else if (limitedMace && name.equals("density")) {
-                    max = max < 0 ? 2 : Math.min(max, 2);
+                if (own.containsKey(name)) {
+                    max = max < 0 ? own.get(name) : Math.min(max, own.get(name));
                 }
                 if (max >= 0 && enchantments.getLevel(holder) > max) {
                     enchantments.set(holder, max);

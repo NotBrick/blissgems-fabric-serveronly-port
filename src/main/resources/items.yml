@@ -1,0 +1,553 @@
+# Every custom item. Edit a value, then run /bliss reload.
+#
+#   item   vanilla item it is made from        model  custom_model_data for your resource pack
+#   name / lore   colour codes as & or the section sign
+#
+# Powers, all optional, on any item (gems too):
+#   enchantments: {sharpness: 6, unbreaking: 3}
+#   durability: 1000
+#   bonus-damage: 3.0            extra damage on a melee hit (2.0 = 1 heart)
+#   hit-cooldown-seconds: 60     one full hit per cooldown, hits during it do 1 damage
+#   hit-effects:                 put on whatever you hit
+#     - {effect: slowness, level: 2, seconds: 3}
+#   held-effects:                on you while it is held or worn
+#     - {effect: speed, level: 1}
+#   enchant-limits: {density: 2, breach: 0}    caps for anvils and enchanting tables
+#
+# A key you delete falls back to the default. To switch a default power off,
+# set it to {}, [] or 0 instead. You can add your own items under a new id and
+# get them with: /bliss giveitem <player> <id> (they need at least item and name).
+mace_1:
+  item: mace
+  model: 6001
+  name: "§e§lHeavy Mace"
+  lore:
+    - "§7A perfectly balanced battle mace."
+    - ""
+    - "§a✔ Fully Enchantable"
+    - "§8Part of the original triad."
+mace_limited:
+  item: mace
+  model: 6002
+  name: "§c§lTempered Mace"
+  lore:
+    - "§7A heavy, restricted battle mace."
+    - ""
+    - "§c✖ Density max level II"
+    - "§c✖ Wind Burst & Breach Restricted"
+    - "§6⚡ 60s Combat Cooldown"
+  durability: 1000
+  hit-cooldown-seconds: 60
+  enchant-limits: {density: 2, breach: 0, wind_burst: 0}
+mace_3:
+  item: mace
+  model: 6003
+  name: "§b§lOvercharged Mace"
+  lore:
+    - "§7Surging with raw kinetic force."
+    - ""
+    - "§b✦ High Impact Triad Weapon"
+netherite_helmet_mythic:
+  item: netherite_helmet
+  model: 7001
+  name: "§6§lMythic Netherite Helmet"
+  lore:
+    - "§7Forged with ancient durability."
+    - ""
+    - "§a✦ Protection III"
+    - "§a✦ Maxed Secondary Enchants"
+    - "§d✦ Double Durability (814 Max)"
+  enchantments: {protection: 3, unbreaking: 3, mending: 1}
+  durability: 814
+netherite_chestplate_mythic:
+  item: netherite_chestplate
+  model: 7002
+  name: "§6§lMythic Netherite Chestplate"
+  lore:
+    - "§7Forged with ancient durability."
+    - ""
+    - "§a✦ Protection III"
+    - "§a✦ Maxed Secondary Enchants"
+    - "§d✦ Double Durability (1184 Max)"
+  enchantments: {protection: 3, unbreaking: 3, mending: 1}
+  durability: 1184
+netherite_leggings_mythic:
+  item: netherite_leggings
+  model: 7003
+  name: "§6§lMythic Netherite Leggings"
+  lore:
+    - "§7Forged with ancient durability."
+    - ""
+    - "§a✦ Protection III"
+    - "§a✦ Maxed Secondary Enchants"
+    - "§d✦ Double Durability (1110 Max)"
+  enchantments: {protection: 3, unbreaking: 3, mending: 1}
+  durability: 1110
+netherite_boots_mythic:
+  item: netherite_boots
+  model: 7004
+  name: "§6§lMythic Netherite Boots"
+  lore:
+    - "§7Forged with ancient durability."
+    - ""
+    - "§a✦ Protection III"
+    - "§a✦ Maxed Secondary Enchants"
+    - "§d✦ Double Durability (962 Max)"
+  enchantments: {protection: 3, unbreaking: 3, mending: 1}
+  durability: 962
+player_tracker:
+  item: compass
+  model: 8001
+  name: "§a§lPlayer Tracker"
+  lore:
+    - "§7Points towards the nearest player."
+    - ""
+    - "§eTrade with the Energy Games Villager"
+    - "§efor raw Energy."
+astra_gem_t1:
+  item: nautilus_shell
+  model: 1001
+  name: "§d§lASTRA GEM"
+  lore:
+    - "§f§lMANAGE THE TIDES OF THE COSMOS"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Soul Capture & Soul Healing"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l🔪 ASTRAL DAGGERS"
+    - "§7Conjure 3 phantom daggers, launch each one by one"
+    - ""
+    - "§8Upgrade to Tier 2 for Astral Projection,"
+    - "§8Dimensional Drift & Void!"
+fire_gem_t1:
+  item: nautilus_shell
+  model: 1002
+  name: "§d§lFIRE GEM"
+  lore:
+    - "§f§lMANIPULATE FIRE"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Fire Resistance"
+    - "§7- Flame & Fire Aspect on weapons"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l🔥 CHARGED FIREBALL"
+    - "§7Hold to charge, release to fire"
+    - "§7Stand on obsidian to prevent charge decay"
+    - ""
+    - "§8Upgrade to Tier 2 for Campfire,"
+    - "§8Crisp & Meteor Shower!"
+flux_gem_t1:
+  item: nautilus_shell
+  model: 1003
+  name: "§d§lFLUX GEM"
+  lore:
+    - "§f§lWITH GREAT POWER COMES GREAT RESPONSIBILITY"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Immune to Weakness, Slowness & Hunger"
+    - "§7- Shocking Chance (stun on arrow hits)"
+    - ""
+    - "§b🌟 §b§lABILITY"
+    - "§7- Conduction (/bliss conduction → nearest copper block)"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l✠ FLUX BEAM"
+    - "§7Charge and fire a powerful beam"
+    - "§7Charged beam deals massive armor damage"
+    - ""
+    - "§8Upgrade to Tier 2 for Ground & more!"
+life_gem_t1:
+  item: nautilus_shell
+  model: 1004
+  name: "§d§lLIFE GEM"
+  lore:
+    - "§f§lCONTROL THE BALANCE OF LIFE"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Wither immunity"
+    - "§7- Continuous healing"
+    - "§7- Unbreaking on tools"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l💘 HEART DRAINER"
+    - "§7Siphon health from your enemies"
+    - ""
+    - "§8Upgrade to Tier 2 for Life Circle,"
+    - "§8Vitality Vortex & Heart Lock!"
+puff_gem_t1:
+  item: nautilus_shell
+  model: 1005
+  name: "§d§lPUFF GEM"
+  lore:
+    - "§f§lBE THE BIGGEST BIRD"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- No fall damage"
+    - "§7- Power & Punch on bows"
+    - ""
+    - "§b🌟 §b§lABILITY"
+    - "§7- Double Jump"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l☁ DASH"
+    - "§7Dashes in the direction you're looking"
+    - "§7Deals damage if passing through enemies"
+    - ""
+    - "§8Upgrade to Tier 2 for Breezy Bash!"
+speed_gem_t1:
+  item: nautilus_shell
+  model: 1006
+  name: "§d§lSPEED GEM"
+  lore:
+    - "§f§lWATCH THE WORLD TURN INTO A BLUR"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Speed I & Dolphin's Grace"
+    - "§7- Efficiency on tools"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l⚡ BLUR"
+    - "§7Summons successive lightning strikes"
+    - "§7dealing damage and knockback"
+    - ""
+    - "§8Upgrade to Tier 2 for Speed Storm"
+    - "§8& Terminal Velocity!"
+strength_gem_t1:
+  item: nautilus_shell
+  model: 1007
+  name: "§d§lSTRENGTH GEM"
+  lore:
+    - "§f§lHAVE THE STRENGTH OF AN ARMY"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Strength I"
+    - "§7- Sharpness II on weapons"
+    - "§7- Bloodthorns (more damage at low HP)"
+    - ""
+    - "§8No active abilities at Tier 1"
+    - "§8Upgrade to Tier 2 for Nullify, Frailer"
+    - "§8& Shadow Stalker!"
+wealth_gem_t1:
+  item: nautilus_shell
+  model: 1008
+  name: "§d§lWEALTH GEM"
+  lore:
+    - "§f§lFUEL AN EMPIRE"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Luck & Hero of the Village"
+    - "§7- Mending, Fortune & Looting on tools"
+    - "§7- Durability Chip (extra armor damage)"
+    - ""
+    - "§8No active abilities at Tier 1"
+    - "§8Upgrade to Tier 2 for Pockets,"
+    - "§8Unfortunate & more!"
+gold_gem_t1:
+  item: prismarine_crystals
+  model: 1009
+  name: "§6§lGOLD GEM"
+  lore:
+    - "§f§lWATCH THE LINES OF REALITY FRAY AS EIGHT SOULS BECOME ONE"
+    - "§6(Dormant)"
+    - ""
+    - "§6🌟 §6§lPASSIVES"
+    - "§7- §kunstable power"
+    - "§7- §kharvested souls"
+    - "§7- §ksoulbound vessel"
+    - "§7- §kfraying lines"
+    - ""
+    - "§6🌟 §6§lABILITY"
+    - "§7- §ksundering beam"
+    - ""
+    - "§6🌟 §6§lPOWERS"
+    - "§7- §kchannelled soul"
+    - "§7- §krepurposing"
+    - ""
+    - "§7- §kawakening"
+    - "§7- §keight as one"
+astra_gem_t2:
+  item: nautilus_shell
+  model: 2001
+  name: "§d§lASTRA GEM"
+  lore:
+    - "§f§lMANAGE THE TIDES OF THE COSMOS"
+    - "§a§o(Pristine)"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Soul Capture & Soul Healing"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l🔪 ASTRAL DAGGERS"
+    - "§7Conjure 3 phantom daggers, launch each one by one"
+    - ""
+    - "§b§l👻 ASTRAL PROJECTION"
+    - "§7Scout in spectator mode"
+    - "§7Sub-abilities: §dSpook §7& §dTag"
+    - ""
+    - "§b§l🌀 DIMENSIONAL DRIFT"
+    - "§7Dash forward through the rift, briefly invisible"
+    - ""
+    - "§b§l🕳 DIMENSIONAL VOID"
+    - "§7Nullify enemy gem abilities in radius"
+fire_gem_t2:
+  item: nautilus_shell
+  model: 2002
+  name: "§d§lFIRE GEM"
+  lore:
+    - "§f§lMANIPULATE FIRE"
+    - "§a§o(Pristine)"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Fire Resistance"
+    - "§7- Flame & Fire Aspect on weapons"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l🔥 CHARGED FIREBALL"
+    - "§7Hold to charge, release to fire"
+    - "§7Stand on obsidian to prevent charge decay"
+    - ""
+    - "§b§l🥾 COZY CAMPFIRE"
+    - "§7Spawns a campfire granting allies Regen IV"
+    - ""
+    - "§b§l🧊 CRISP"
+    - "§7Evaporate water, replace blocks with nether"
+    - ""
+    - "§b§l🧨 METEOR SHOWER"
+    - "§7Rain fire on a target area"
+flux_gem_t2:
+  item: nautilus_shell
+  model: 2003
+  name: "§d§lFLUX GEM"
+  lore:
+    - "§f§lWITH GREAT POWER COMES GREAT RESPONSIBILITY"
+    - "§a§o(Pristine)"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Immune to Weakness, Slowness & Hunger"
+    - "§7- Shocking Chance (stun on arrow hits)"
+    - ""
+    - "§b🌟 §b§lABILITY"
+    - "§7- Conduction (/bliss conduction → nearest copper block)"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l✠ FLUX BEAM"
+    - "§7Chargeable beam dealing massive armor damage"
+    - ""
+    - "§b§l🌀 GROUND"
+    - "§7Freeze enemies in place"
+    - ""
+    - "§b§l💥 FLASHBANG"
+    - "§7Blindness and Nausea to enemies in radius"
+    - ""
+    - "§b§l⚡ KINETIC BURST"
+    - "§7Radial knockback with sonic boom"
+life_gem_t2:
+  item: nautilus_shell
+  model: 2004
+  name: "§d§lLIFE GEM"
+  lore:
+    - "§f§lCONTROL THE BALANCE OF LIFE"
+    - "§a§o(Pristine)"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Wither immunity"
+    - "§7- Continuous healing"
+    - "§7- Unbreaking on tools"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l💘 HEART DRAINER"
+    - "§7Siphon health from your enemies"
+    - ""
+    - "§b§l✨ CIRCLE OF LIFE"
+    - "§7Zone that decreases enemy max HP"
+    - "§7and increases yours and allies' HP"
+    - ""
+    - "§b§l💫 VITALITY VORTEX"
+    - "§7Grants effects based on your surroundings"
+    - ""
+    - "§b§l🔒 HEART LOCK"
+    - "§7Cap enemy max HP at their current HP"
+puff_gem_t2:
+  item: nautilus_shell
+  model: 2005
+  name: "§d§lPUFF GEM"
+  lore:
+    - "§f§lBE THE BIGGEST BIRD"
+    - "§a§o(Pristine)"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- No fall damage"
+    - "§7- Power & Punch on bows"
+    - ""
+    - "§b🌟 §b§lABILITY"
+    - "§7- Double Jump"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l☁ DASH"
+    - "§7Dashes in the direction you're looking"
+    - "§7Deals damage if passing through enemies"
+    - ""
+    - "§b§l⏫ BREEZY BASH"
+    - "§7Launch an enemy skyward then slam them"
+    - ""
+    - "§b§l🌪 GROUP BREEZY BASH"
+    - "§7Send all nearby enemies flying away"
+speed_gem_t2:
+  item: nautilus_shell
+  model: 2006
+  name: "§d§lSPEED GEM"
+  lore:
+    - "§f§lWATCH THE WORLD TURN INTO A BLUR"
+    - "§a§o(Pristine)"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Speed I & Dolphin's Grace"
+    - "§7- Efficiency on tools"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l⚡ BLUR"
+    - "§7Summons successive lightning strikes"
+    - "§7dealing damage and knockback"
+    - ""
+    - "§b§l🌩 SPEED STORM"
+    - "§7Freezes enemies while granting allies"
+    - "§7Speed and Haste"
+    - ""
+    - "§b§l💨 TERMINAL VELOCITY"
+    - "§7Speed III + Haste II for a short duration"
+strength_gem_t2:
+  item: nautilus_shell
+  model: 2007
+  name: "§d§lSTRENGTH GEM"
+  lore:
+    - "§f§lHAVE THE STRENGTH OF AN ARMY"
+    - "§a§o(Pristine)"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Strength I"
+    - "§7- Sharpness V on weapons"
+    - "§7- Bloodthorns (more damage at low HP)"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l⚔ CHAD STRENGTH"
+    - "§7Empower your next few hits with bonus damage"
+    - ""
+    - "§b§l💔 FRAILER"
+    - "§7Apply Weakness I (20s), Slowness & Wither I (40s)"
+    - ""
+    - "§b§l🔍 SHADOW STALKER"
+    - "§7Consume a player head or an owned item"
+    - "§7to track a player's location"
+    - ""
+    - "§b§l🚫 NULLIFY"
+    - "§7Temporarily strip a target's potion effects"
+wealth_gem_t2:
+  item: nautilus_shell
+  model: 2008
+  name: "§d§lWEALTH GEM"
+  lore:
+    - "§f§lFUEL AN EMPIRE"
+    - "§a§o(Pristine)"
+    - ""
+    - "§a🌟 §a§lPASSIVES"
+    - "§7- Luck & Hero of the Village"
+    - "§7- Mending, Fortune & Looting on tools"
+    - "§7- Durability Chip & Armor Mend"
+    - ""
+    - "§d🌟 §d§lPOWERS"
+    - "§b§l💸 UNFORTUNATE"
+    - "§7Chance to disable enemy actions"
+    - ""
+    - "§b§l🎒 POCKETS"
+    - "§79 extra inventory slots (/bliss pockets)"
+    - ""
+    - "§b§l🔒 ITEM LOCK"
+    - "§7Lock an enemy's held item temporarily"
+    - ""
+    - "§b§l✨ AMPLIFICATION"
+    - "§7Boost all enchantments for 45s"
+    - ""
+    - "§b§l🍀 RICH RUSH"
+    - "§7Increased drop rates for ~3 min"
+gem_upgrader:
+  item: enchanted_book
+  model: 3001
+  name: "§6§l§nGem Upgrader"
+  lore:
+    - "§7Right Click to upgrade any Tier 1 gem to Tier 2"
+    - ""
+    - "§8Works for ALL gem types:"
+    - "§5Astra §8• §cFire §8• §bFlux §8• §dLife"
+    - "§fPuff §8• §aSpeed §8• §6Strength §8• §eWealth"
+prismatic_edge:
+  item: netherite_sword
+  model: 5001
+  name: "§b§l§nPrismatic Edge"
+  lore:
+    - "§7A blade holding the light of every gem."
+    - ""
+    - "§bSneak + Left Click §7to fire a §dprismatic beam"
+    - "§7that freezes whoever it strikes."
+    - ""
+    - "§7Land §e5 hits in a row §7and every hit"
+    - "§7after that crits - until you are struck."
+restoration_book:
+  item: enchanted_book
+  model: 3002
+  name: "§5§l§nRestoration Book"
+  lore:
+    - "§7Right Click while your gem is §c§lBROKEN"
+    - "§7to begin a §5Restoration Ritual§7."
+    - ""
+    - "§7Your gem is reforged at random and"
+    - "§7returns at §bPristine§7."
+    - ""
+    - "§8The whole server will know."
+energy_bottle:
+  item: ghast_tear
+  model: 4001
+  name: "§b§lEnergy Bottle"
+  lore:
+gem_trader:
+  item: emerald
+  model: 4002
+  name: "§2§lGem Trader"
+  lore:
+repair_kit:
+  item: beacon
+  model: 4003
+  name: "§d§lRepair Kit"
+  lore:
+gem_fragment:
+  item: prismarine_shard
+  model: 4004
+  name: "§3§lGem Fragment"
+  lore:
+wire_fragment:
+  item: lightning_rod
+  model: 4006
+  name: "§6§lWire Fragment"
+  lore:
+    - "§7A strand torn from the lines of reality."
+    - ""
+    - "§8Seven of these and a Fragment Core"
+    - "§8summon the Gold Gem."
+fragment_core:
+  item: nether_star
+  model: 4007
+  name: "§6§lFragment Core"
+  lore:
+    - "§7What was left behind after the Golden Dream."
+    - ""
+    - "§8Binds seven Wire Fragments into one."
+revive_beacon:
+  item: beacon
+  model: 4005
+  name: "§e§lRevive Beacon"
+  lore:
+    - "§7A powerful beacon that can revive players"
+    - "§7from the brink of death."
+    - ""
+    - "§6Right-click to activate"

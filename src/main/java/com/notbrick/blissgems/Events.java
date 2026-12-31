@@ -37,6 +37,7 @@ public final class Events {
                 }
                 if (tick % 20 == 0) {
                     GemItems.refresh(player);
+                    ItemPowers.held(player);
                     Network.sendGemData(player);
                 }
             }
@@ -100,6 +101,7 @@ public final class Events {
             Gems.all().forEach(gem -> gem.stop(server));
             Displays.clear();
             Abilities.clear();
+            ItemPowers.clear();
             Rituals.clear();
             Stun.clear();
             Scheduler.clear();
@@ -169,6 +171,9 @@ public final class Events {
             for (Gem gem : Gems.all()) {
                 amount = gem.outgoing(attacker, victim, source, amount);
             }
+        }
+        if (source.getEntity() instanceof ServerPlayer attacker && attacker != victim) {
+            amount = ItemPowers.hit(attacker, victim, source, amount);
         }
         if (victim instanceof ServerPlayer player) {
             for (Gem gem : Gems.all()) {

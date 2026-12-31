@@ -35,6 +35,12 @@ final class Displays {
         return entity;
     }
 
+    /** Tracks another temporary entity, so a crash or unload cannot leave it behind. */
+    static void track(Entity entity) {
+        entity.addTag("blissgems_temp");
+        LIVE.add(entity);
+    }
+
     static void transform(Entity display, Quaternionf rotation, float scale) {
         ((DisplayInvoker) display).blissgems$setTransformation(new Transformation(
                 new Vector3f(), rotation, new Vector3f(scale, scale, scale), new Quaternionf()));

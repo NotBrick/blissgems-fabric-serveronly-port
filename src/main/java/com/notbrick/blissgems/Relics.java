@@ -213,6 +213,9 @@ final class Relics extends Gem {
         if (!edge(player) || !player.isShiftKeyDown()) {
             return;
         }
+        if (Gems.WEALTH.isLocked(player, player.getMainHandItem())) {
+            return;
+        }
         ServerLevel level = Fx.level(player);
         long now = level.getGameTime();
         long ready = beamReady.getOrDefault(player.getUUID(), 0L);

@@ -14,6 +14,8 @@ public final class BlissGems implements ModInitializer {
         Config.load();
         GemItems.load();
         Network.register();
+        // First, so a locked item is refused before any other handler acts on the click.
+        Gems.WEALTH.register();
         Protection.register();
         Clicks.register();
         Lifecycle.register();
@@ -22,7 +24,6 @@ public final class BlissGems implements ModInitializer {
         Combat.register();
         Stun.register();
         Progress.register();
-        Gems.WEALTH.register();
         Gems.RELICS.register();
         Gems.RITES.register();
         Gems.WEALTH.registerDiscount();

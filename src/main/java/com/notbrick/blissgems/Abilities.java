@@ -31,6 +31,10 @@ final class Abilities {
             tell(player, "\u00a7eThis gem's abilities are not ported to Fabric yet.");
             return;
         }
+        if (GemItems.isGem(GemItems.idOf(player.getMainHandItem()))
+                && Gems.WEALTH.isLocked(player, player.getMainHandItem())) {
+            return;
+        }
         gem.use(player, Gems.tierOf(id), slot);
     }
 

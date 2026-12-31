@@ -122,6 +122,23 @@ public final class Fx {
                 .ifPresent(holder -> effect(target, holder, ticks, amplifier, ambient, particles));
     }
 
+    /** An effect whose level comes from config.yml, counted as in game. Level 0 turns it off. */
+    static void effectLevel(LivingEntity target, Holder<MobEffect> effect, int ticks, String path, int fallback,
+                            boolean ambient, boolean particles) {
+        int level = Config.getInt(path, fallback);
+        if (level > 0) {
+            effect(target, effect, ticks, level - 1, ambient, particles);
+        }
+    }
+
+    static void effectLevel(LivingEntity target, String id, int ticks, String path, int fallback,
+                            boolean ambient, boolean particles) {
+        int level = Config.getInt(path, fallback);
+        if (level > 0) {
+            effect(target, id, ticks, level - 1, ambient, particles);
+        }
+    }
+
     /** Damage credited to a player, like Bukkit's damage(amount, source). */
     static void damage(LivingEntity target, ServerPlayer source, double amount) {
         ServerLevel level = level(target);
