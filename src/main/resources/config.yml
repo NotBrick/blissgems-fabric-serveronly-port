@@ -223,10 +223,6 @@ passives:
   # How often to apply passive effects (in ticks, 20 ticks = 1 second)
   update-interval: 20
 
-  # Also grant gem passives when the gem sits anywhere in the hotbar (not just the
-  # offhand). Helps Bedrock players who can't easily use the offhand slot.
-  apply-in-hotbar: true
-
   # Extra potion effects applied to the player every passive tick while the
   # gem is held in the offhand (stacks on top of built-in passives).
   # Use Bukkit PotionEffectType names (SPEED, NIGHT_VISION, JUMP_BOOST, etc.).
@@ -279,7 +275,7 @@ passives:
       golden-apple-absorption-level: 1  # Absorption II (4 hearts)
 
   flux:
-    shocking-chance: 0.15  # 15% chance to trigger shocking arrow stun
+    arrow-ground-chance: 0.6  # chance an arrow hit grounds the target
     charged-creeper-reduction: 1.0  # 1.0 = full immunity, 0.5 = 50% reduction
     tier1:
       shocking-arrow-damage: 2.0  # Electric arrow damage
@@ -409,7 +405,7 @@ abilities:
     fire-crisp: 15
     fire-meteor-shower: 8
     flux-ground-freeze: 3
-    flux-shocking-stun: 1
+    flux-arrow-ground: 3  # seconds an arrow hit grounds for
     flux-static-burst: 5
     flux-flashbang: 5
     flux-kinetic-burst: 5

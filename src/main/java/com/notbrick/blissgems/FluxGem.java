@@ -397,8 +397,8 @@ final class FluxGem extends Gem {
                 false, true);
         target.setInvulnerableTime(0);
         ServerLevel level = Fx.level(target);
+        Stun.ground(target, seconds);
         if (target instanceof ServerPlayer victim) {
-            Stun.stun(victim, seconds);
             int[] swaps = {0};
             Scheduler.every(10, () -> {
                 if (!victim.isAlive() || victim.hasDisconnected() || !Stun.immobile(victim)) {
@@ -667,7 +667,7 @@ final class FluxGem extends Gem {
         }
     }
 
-    /** Shocking arrows: with Flux in the offhand, arrows sometimes stun. */
+    /** Shocking arrows: with Flux in either hand, most arrow hits ground the target. */
     @Override
     float outgoing(ServerPlayer attacker, LivingEntity victim, DamageSource source, float amount) {
         Entity arrow = source.getDirectEntity();
@@ -686,16 +686,18 @@ final class FluxGem extends Gem {
                 || !BuiltInRegistries.ENTITY_TYPE.getKey(arrow.getType()).getPath().endsWith("arrow")) {
             return amount;
         }
-        String id = GemItems.idOf(attacker.getOffhandItem());
-        if (!GemItems.isGem(id) || !GemItems.type(id).equals(type) || !Gems.passivesActive(attacker)
+        if (!active(attacker) || victim == attacker || Fx.trusted(attacker, victim) || victim.isBlocking()
                 || ThreadLocalRandom.current().nextDouble()
-                        >= Config.getDouble("passives.flux.shocking-chance", 0.15)) {
+                        >= Config.getDouble("passives.flux.arrow-ground-chance", 0.6)) {
             return amount;
         }
-        int tier = Gems.tierOf(id);
-        int ticks = Config.getInt("abilities.durations.flux-shocking-stun", 1) * 20;
-        Fx.effect(victim, "slowness", ticks, 255, false, false);
-        Fx.effect(victim, "mining_fatigue", ticks, 255, false, false);
+        int tier = tier(attacker);
+        int seconds = Config.getInt("abilities.durations.flux-arrow-ground", 3);
+        Stun.ground(victim, seconds);
+        Abilities.tell(attacker, "\u00a7b\u00a7oShocking Arrow hit! Grounded for " + seconds + "s.");
+        if (victim instanceof ServerPlayer hit) {
+            Abilities.tell(hit, "\u00a7c\u00a7lYou have been grounded for " + seconds + " seconds!");
+        }
         ServerLevel level = Fx.level(victim);
         Vec3 at = victim.position().add(0, 1, 0);
         Fx.particles(level, "electric_spark", at, 60, 0.7, 0.7, 0.7, 0.1);

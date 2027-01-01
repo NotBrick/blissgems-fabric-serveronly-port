@@ -103,7 +103,7 @@ public final class Enchants {
 
     private static Map<String, Integer> wanted(ServerPlayer player, ItemStack item) {
         Map<String, Integer> result = new LinkedHashMap<>();
-        String gem = GemItems.activeGem(player);
+        String gem = Gems.passiveGem(player);
         if (gem.isEmpty() || item.isEmpty() || Protection.isGemStack(item)
                 || !Config.getBoolean("auto-enchant.enabled", true) || PlayerData.energy(player) < 1) {
             return result;

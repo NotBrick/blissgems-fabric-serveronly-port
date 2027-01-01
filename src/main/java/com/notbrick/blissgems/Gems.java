@@ -44,43 +44,19 @@ final class Gems {
         return is(player.getOffhandItem(), type) || is(player.getMainHandItem(), type);
     }
 
-    private static boolean hotbarPassives() {
-        return Config.getBoolean("passives.apply-in-hotbar", true);
-    }
-
+    /** Passives, and the commands that need a gem, only count it in the main hand or offhand. */
     static boolean has(ServerPlayer player, String type) {
-        if (held(player, type)) {
-            return true;
-        }
-        if (hotbarPassives()) {
-            for (int slot = 0; slot < 9; slot++) {
-                if (is(player.getInventory().getItem(slot), type)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return held(player, type);
     }
 
-    /** Offhand, then main hand, then the hotbar if passives apply there. Empty if none. */
+    /** Offhand, then main hand. Empty if neither holds a gem. */
     static String passiveGem(ServerPlayer player) {
         String id = GemItems.idOf(player.getOffhandItem());
         if (GemItems.isGem(id)) {
             return id;
         }
         id = GemItems.idOf(player.getMainHandItem());
-        if (GemItems.isGem(id)) {
-            return id;
-        }
-        if (hotbarPassives()) {
-            for (int slot = 0; slot < 9; slot++) {
-                id = GemItems.idOf(player.getInventory().getItem(slot));
-                if (GemItems.isGem(id)) {
-                    return id;
-                }
-            }
-        }
-        return "";
+        return GemItems.isGem(id) ? id : "";
     }
 
     static int tierOf(String id) {
@@ -88,13 +64,8 @@ final class Gems {
     }
 
     static int tierFor(ServerPlayer player, String type) {
-        if (!held(player, type) && hotbarPassives()) {
-            for (int slot = 0; slot < 9; slot++) {
-                ItemStack stack = player.getInventory().getItem(slot);
-                if (is(stack, type)) {
-                    return tierOf(GemItems.idOf(stack));
-                }
-            }
+        if (is(player.getMainHandItem(), type) && !is(player.getOffhandItem(), type)) {
+            return tierOf(GemItems.idOf(player.getMainHandItem()));
         }
         return tierOf(passiveGem(player));
     }

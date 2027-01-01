@@ -43,7 +43,7 @@ Extras:
 
 ### The offhand trick
 
-Keep the gem in your offhand for its passives. When you want an ability, press **F** to move it to your main hand, click, then press **F** again.
+Passives only work while the gem is in your offhand or main hand. Keep it in your offhand for its passives. When you want an ability, press **F** to move it to your main hand, click, then press **F** again.
 
 Set `ability-bindings.offhand-swap: false` for the plugin's original controls, where F triggers abilities and never moves a gem.
 
@@ -175,3 +175,7 @@ BlissGems is by [ItzJustNett](https://github.com/ItzJustNett/blissgems). The ori
 ## Auto-update
 
 Every push to the default branch builds a release tagged `build-<number>`. On start, the server downloads a newer one and installs it as it shuts down, so it loads on the following start. `/bliss update` checks at any time. Turn the start-up check off with `auto-update.enabled: false`. The jar keeps its old file name.
+
+## Flux grounding
+
+A grounded target cannot walk, jump, double jump, glide, riptide or pearl. Ground does this on command, and 60% of arrow hits do it while Flux is held (`passives.flux.arrow-ground-chance`, `abilities.durations.flux-arrow-ground`).
