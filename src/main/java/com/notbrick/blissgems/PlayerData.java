@@ -39,6 +39,10 @@ final class PlayerData {
     private static final class Store {
         Map<UUID, Entry> players = new HashMap<>();
         boolean smpStarted;
+        /** Set by /bliss smp stop, so it also overrides smp.started in the config. */
+        boolean smpStopped;
+        /** Goes up on every stop. Gems made in an earlier season are removed wherever they turn up. */
+        int season;
     }
 
     private static Store store = new Store();
@@ -223,11 +227,32 @@ final class PlayerData {
     }
 
     static boolean smpStarted() {
-        return store.smpStarted || Config.getBoolean("smp.started", false);
+        return !store.smpStopped && (store.smpStarted || Config.getBoolean("smp.started", false));
+    }
+
+    static int season() {
+        return store.season;
+    }
+
+    /** Puts every player, online or not, back to how they were before the SMP started. */
+    static void stopSmp() {
+        store.smpStarted = false;
+        store.smpStopped = true;
+        store.season++;
+        for (Entry entry : store.players.values()) {
+            entry.energy = null;
+            entry.receivedFirstGem = false;
+            entry.stashedGems = null;
+            entry.cooldowns.clear();
+            // "projection" is what returns an offline Astra user from spectator.
+            entry.extra.keySet().removeIf(key -> !key.equals("projection"));
+        }
+        save();
     }
 
     static void startSmp() {
         store.smpStarted = true;
+        store.smpStopped = false;
         dirty = true;
     }
 

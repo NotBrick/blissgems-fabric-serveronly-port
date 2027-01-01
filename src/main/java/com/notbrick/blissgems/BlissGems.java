@@ -26,6 +26,7 @@ public final class BlissGems implements ModInitializer {
         Progress.register();
         Gems.RELICS.register();
         Gems.RITES.register();
+        Gems.FLUX.register();
         Gems.WEALTH.registerDiscount();
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> BlissCommands.register(dispatcher));
 

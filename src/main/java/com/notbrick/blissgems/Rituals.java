@@ -32,7 +32,15 @@ final class Rituals {
         return RUNNING.contains(player.getUUID());
     }
 
+    /** Goes up to abandon the animations already playing. */
+    private static int epoch;
+
     static void clear() {
+        RUNNING.clear();
+    }
+
+    static void cancel() {
+        epoch++;
         RUNNING.clear();
     }
 
@@ -83,8 +91,13 @@ final class Rituals {
             }
         }
         int[] age = {-1};
+        int started = epoch;
         Scheduler.every(1, () -> {
             int tick = ++age[0];
+            if (started != epoch) {
+                displays.forEach(Displays::remove);
+                return false;
+            }
             ServerPlayer now = server.getPlayerList().getPlayer(id);
             // Displays cannot follow through a portal, so they are dropped there.
             boolean left = now == null || Fx.level(now) != start;
@@ -267,8 +280,13 @@ final class Rituals {
             weather(level, "thunder " + (buildUp + 300) / 20 + "s");
         }
         int[] age = {-1};
+        int started = epoch;
         Scheduler.every(1, () -> {
             int tick = ++age[0];
+            if (started != epoch) {
+                endWeather(level, weather);
+                return false;
+            }
             ServerPlayer now = server.getPlayerList().getPlayer(id);
             if (tick < buildUp) {
                 if (now == null) {

@@ -1,5 +1,8 @@
 package com.notbrick.blissgems;
 
+import net.minecraft.world.entity.projectile.Projectile;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -161,6 +164,7 @@ final class FluxGem extends Gem {
 
     @Override
     void tick(ServerPlayer player) {
+        moving(player);
         if (!CHARGING.contains(player.getUUID())) {
             return;
         }
@@ -554,43 +558,112 @@ final class FluxGem extends Gem {
             BuiltInRegistries.MOB_EFFECT.get(Identifier.withDefaultNamespace(name))
                     .ifPresent(player::removeEffect);
         }
-        if (player.isSprinting()) {
-            flow(player, "sprint");
+    }
+
+    // ---- flow state ----
+
+    private static final class Flow {
+        int level;
+        long last;
+        long raised;
+    }
+
+    /** Players who were standing on something last tick, to spot jumps. */
+    private static final Set<UUID> GROUNDED = new HashSet<>();
+
+    private static int flowSetting(String key, int fallback) {
+        return Config.getInt("passives.flux.flow." + key, fallback);
+    }
+
+    /** Mining and shooting keep the flow going. Sprinting, jumping and hitting are reported elsewhere. */
+    void register() {
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            if (player instanceof ServerPlayer serverPlayer && active(serverPlayer)) {
+                flow(serverPlayer);
+            }
+        });
+        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+            if (entity instanceof Projectile projectile && entity.tickCount == 0
+                    && projectile.getOwner() instanceof ServerPlayer shooter
+                    && BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath().endsWith("arrow")
+                    && active(shooter)) {
+                flow(shooter);
+            }
+        });
+    }
+
+    private void moving(ServerPlayer player) {
+        UUID id = player.getUUID();
+        boolean grounded = player.onGround();
+        boolean jumped = !grounded && GROUNDED.contains(id) && player.getY() > player.yOld;
+        if (grounded) {
+            GROUNDED.add(id);
+        } else {
+            GROUNDED.remove(id);
+        }
+        if ((player.isSprinting() || jumped) && active(player)) {
+            flow(player);
         }
     }
 
-    private record Flow(String type, int level, long at) {
-    }
-
-    /** Flow State: doing the same thing again within three seconds builds up speed, then haste. */
-    private void flow(ServerPlayer player, String type) {
-        long now = System.currentTimeMillis();
-        Flow last = FLOW.get(player.getUUID());
-        int level = last != null && last.type().equals(type) && now - last.at() <= 3000
-                ? Math.min(5, last.level() + 1) : 1;
-        FLOW.put(player.getUUID(), new Flow(type, level, now));
-        int speed = Math.min((level + 1) / 2,
-                Config.getInt("passives.flux.max-flow-speed-level", 0));
+    /**
+     * Flow State: moving, mining and fighting build stacks, at most one per stack interval. They last as long
+     * as the player keeps going, and each stack level has its own speed and haste.
+     */
+    private void flow(ServerPlayer player) {
+        long now = player.level().getGameTime();
+        int window = Math.max(1, flowSetting("window-seconds", 3)) * 20;
+        int max = Math.max(1, flowSetting("max-stacks", 5));
+        Flow flow = FLOW.computeIfAbsent(player.getUUID(), unused -> new Flow());
+        if (flow.level == 0 || now - flow.last > window || now < flow.last) {
+            flow.level = 1;
+            flow.raised = now;
+        }
+        flow.last = now;
+        boolean rose = false;
+        if (flow.level < max && now - flow.raised >= flowSetting("ticks-per-stack", 40)) {
+            flow.level++;
+            flow.raised = now;
+            rose = true;
+        }
+        int speed = step("speed-levels", flow.level);
         if (speed > 0) {
-            Fx.effect(player, "speed", 100, speed - 1, false, false);
+            Fx.effect(player, "speed", window, speed - 1, true, false);
         }
-        if (level >= 3) {
-            Fx.effect(player, "haste", 100, level >= 4 ? 1 : 0, false, false);
-            Fx.particles(Fx.level(player), "electric_spark", player.position().add(0, 1, 0), 5, 0.3, 0.5, 0.3, 0.02);
+        int haste = step("haste-levels", flow.level);
+        if (haste > 0) {
+            Fx.effect(player, "haste", window, haste - 1, true, false);
         }
-        boolean rose = last == null || level > last.level();
-        if (rose && level == 5) {
+        if (!rose) {
+            return;
+        }
+        Fx.particles(Fx.level(player), "electric_spark", player.position().add(0, 1, 0), 10 + flow.level * 2,
+                0.3, 0.5, 0.3, 0.05);
+        if (flow.level == max) {
             Fx.soundTo(player, "block.beacon.power_select", 1.0, 2.0);
             Abilities.tell(player, "\u00a7b\u00a7l\u26a1 MAX FLOW STATE!");
-        } else if (rose && level % 2 == 0) {
-            Fx.soundTo(player, "block.note_block.pling", 0.5, 1.0 + level * 0.2);
+        } else {
+            Fx.soundTo(player, "block.note_block.pling", 0.4, 0.8 + flow.level * 0.2);
+        }
+    }
+
+    /** The potion level for this many stacks. The last entry covers any stacks past the end of the list. */
+    private static int step(String key, int stacks) {
+        List<String> levels = Config.getList("passives.flux.flow." + key);
+        if (levels.isEmpty()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(levels.get(Math.min(stacks, levels.size()) - 1).trim());
+        } catch (NumberFormatException e) {
+            return 0;
         }
     }
 
     @Override
     void onHit(ServerPlayer attacker, LivingEntity victim) {
         if (active(attacker)) {
-            flow(attacker, "attack");
+            flow(attacker);
         }
     }
 
@@ -656,6 +729,7 @@ final class FluxGem extends Gem {
         CHARGING.remove(player.getUUID());
         TICKS.remove(player.getUUID());
         FLOW.remove(player.getUUID());
+        GROUNDED.remove(player.getUUID());
         ABSORBING.remove(player.getUUID());
         STORED.remove(player.getUUID());
     }
@@ -665,6 +739,7 @@ final class FluxGem extends Gem {
         CHARGING.clear();
         TICKS.clear();
         FLOW.clear();
+        GROUNDED.clear();
         ABSORBING.clear();
         STORED.clear();
     }

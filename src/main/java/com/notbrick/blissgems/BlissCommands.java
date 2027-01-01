@@ -181,6 +181,18 @@ final class BlissCommands {
                         Config.send(player, "smp-started");
                     }
                     return 1;
+                }))
+                .then(Commands.literal("stop").executes(context -> {
+                    if (!PlayerData.smpStarted()) {
+                        context.getSource().sendSystemMessage(
+                                Component.literal("\u00a7cThe SMP has not been started."));
+                        return 0;
+                    }
+                    Lifecycle.stopSmp(context.getSource().getServer());
+                    context.getSource().sendSystemMessage(Component.literal(
+                            "\u00a7aSMP stopped. Energy reset and gems removed. "
+                                    + "Run /bliss smp start to begin again."));
+                    return 1;
                 })));
 
         root.then(Commands.literal("ability").executes(context -> {

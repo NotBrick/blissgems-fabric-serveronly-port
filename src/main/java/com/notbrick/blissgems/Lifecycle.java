@@ -23,6 +23,8 @@ final class Lifecycle {
                     return;
                 }
                 Gems.ASTRA.restore(player);
+                // Gems from before an SMP stop, for players who were offline when it happened.
+                GemItems.removeOldGems(player);
                 // Before anything looks for a gem, so one from the Paper plugin counts.
                 if (Config.getBoolean("oraxen-items.fix-on-join", true)) {
                     int fixed = GemItems.fix(player);
@@ -155,8 +157,34 @@ final class Lifecycle {
         }
     }
 
+    /** The reverse of startSmp: energy reset, gems gone, ready to be started again. */
+    static void stopSmp(MinecraftServer server) {
+        Gems.RITES.cancel();
+        Rituals.cancel();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            // Ends running abilities the same way logging out does, before the gems go.
+            Enchants.stripAll(player);
+            Events.leave(player);
+        }
+        PlayerData.stopSmp();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            GemItems.removeOldGems(player);
+            GemItems.refresh(player);
+            Network.sendGemData(player);
+        }
+        List<ItemEntity> dropped = new ArrayList<>();
+        for (ServerLevel level : server.getAllLevels()) {
+            for (var entity : level.getAllEntities()) {
+                if (entity instanceof ItemEntity item && GemItems.isOldGem(item.getItem())) {
+                    dropped.add(item);
+                }
+            }
+        }
+        dropped.forEach(ItemEntity::discard);
+    }
+
     private static void firstGem(ServerPlayer player) {
-        if (Rituals.running(player)) {
+        if (!PlayerData.smpStarted() || Rituals.running(player)) {
             return;
         }
         List<String> types = enabledGems();
@@ -168,9 +196,11 @@ final class Lifecycle {
         Abilities.tell(player, "\u00a77\u00a7oThe ancient gem ritual begins...");
         Abilities.tell(player, "\u00a77\u00a7oYour destiny is being forged...");
         Rituals.gem(player, type, 1);
+        int season = PlayerData.season();
         Scheduler.later(60, () -> {
             // Checked again: another path may have given a gem in the meantime.
-            if (player.hasDisconnected() || PlayerData.receivedFirstGem(player) || Protection.hasGem(player)) {
+            if (season != PlayerData.season() || player.hasDisconnected() || PlayerData.receivedFirstGem(player)
+                    || Protection.hasGem(player)) {
                 return;
             }
             Items.give(player, GemItems.create(type + "_gem_t1", PlayerData.energy(player)));

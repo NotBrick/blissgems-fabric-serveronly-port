@@ -47,6 +47,7 @@ final class GemItems {
     }
 
     private static final String ID_KEY = "blissgems:item_id";
+    private static final String SEASON_KEY = "blissgems:season";
     private static final String LOOK_KEY = "blissgems:look";
     private static final String POWERS_KEY = "blissgems:powers";
     private static final String ENCHANTED_KEY = "blissgems:enchanted";
@@ -199,6 +200,9 @@ final class GemItems {
         CompoundTag tag = new CompoundTag();
         tag.putString(ID_KEY, id);
         tag.putInt(LOOK_KEY, def.look());
+        if (isGem(id) && PlayerData.season() > 0) {
+            tag.putInt(SEASON_KEY, PlayerData.season());
+        }
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         stack.set(DataComponents.CUSTOM_NAME, text(def.name()));
         applyState(stack, id, def, energy);
@@ -284,12 +288,39 @@ final class GemItems {
         return "";
     }
 
+    /** A gem made before the last /bliss smp stop. */
+    static boolean isOldGem(ItemStack stack) {
+        if (PlayerData.season() == 0 || !isGem(idOf(stack))) {
+            return false;
+        }
+        return stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr(SEASON_KEY, 0) < PlayerData.season();
+    }
+
+    /** Clears old gems from the inventory, the cursor and the ender chest. */
+    static void removeOldGems(ServerPlayer player) {
+        for (net.minecraft.world.Container container : List.of(player.getInventory(), player.getEnderChestInventory())) {
+            for (int i = 0; i < container.getContainerSize(); i++) {
+                if (isOldGem(container.getItem(i))) {
+                    container.setItem(i, ItemStack.EMPTY);
+                }
+            }
+        }
+        if (isOldGem(player.containerMenu.getCarried())) {
+            player.containerMenu.setCarried(ItemStack.EMPTY);
+        }
+    }
+
     /** Updates gem textures and lore after energy changes. */
     static void refresh(ServerPlayer player) {
         int energy = PlayerData.energy(player);
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
             String id = idOf(stack);
+            // One taken out of a chest after an SMP stop.
+            if (isOldGem(stack)) {
+                player.getInventory().setItem(i, ItemStack.EMPTY);
+                continue;
+            }
             Definition def = definitions.get(id);
             if (def != null && isGem(id)) {
                 // Gems made before they became nautilus shells are swapped in place.

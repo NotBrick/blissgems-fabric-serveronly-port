@@ -279,10 +279,15 @@ passives:
     charged-creeper-reduction: 1.0  # 1.0 = full immunity, 0.5 = 50% reduction
     tier1:
       shocking-arrow-damage: 2.0  # Electric arrow damage
-      flow-state-speed-boost: 0.15  # Additional speed boost in flow state
     tier2:
       shocking-arrow-damage: 3.0  # Electric arrow damage
-      flow-state-speed-boost: 0.2  # Additional speed boost in flow state
+    # Flow State: sprinting, jumping, mining, shooting and hitting build stacks
+    flow:
+      window-seconds: 3        # stacks are lost after this long doing none of those
+      ticks-per-stack: 40      # fastest a new stack can build (20 ticks = 1 second)
+      max-stacks: 5
+      speed-levels: [1, 1, 2, 2, 3]   # Speed level at 1, 2, 3, 4, 5 stacks (0 = none)
+      haste-levels: [0, 0, 1, 1, 2]   # same for Haste
 
   puff:
     tier1:

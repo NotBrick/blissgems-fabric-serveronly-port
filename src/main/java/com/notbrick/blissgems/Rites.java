@@ -298,7 +298,11 @@ final class Rites extends Gem {
         restoring.put(id, level.getGameTime() + ticks);
         pending.put(id, type + "_gem_t" + tier);
         Stun.freeze(player, (ticks + 19) / 20);
+        int season = PlayerData.season();
         Scheduler.later(ticks, () -> {
+            if (season != PlayerData.season()) {
+                return;
+            }
             restoring.remove(id);
             pending.remove(id);
             // The book is spent: a player who left gets the gem stored for their return.
@@ -335,6 +339,12 @@ final class Rites extends Gem {
     @Override
     boolean cancelsDamage(ServerPlayer victim, DamageSource source, float amount) {
         return restoring.containsKey(victim.getUUID());
+    }
+
+    /** Drops restorations under way, for an SMP stop: nobody should get a gem afterwards. */
+    void cancel() {
+        restoring.clear();
+        pending.clear();
     }
 
     @Override

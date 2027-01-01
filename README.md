@@ -113,6 +113,14 @@ With `gems.prevent-drop` on, a gem cannot be dropped, thrown out of the inventor
 
 `config/blissgems/config.yml` uses the plugin's layout and key names, so you can copy your old file in. The one new key is `ability-bindings.offhand-swap`. Apply edits with `/bliss reload`. Changes made from the menus are saved in `overrides.yml`, which wins over `config.yml`.
 
+### Flux Flow State
+
+Sprinting, jumping, mining, shooting and hitting build stacks of Speed and Haste. Tune it under `passives.flux.flow` in `config.yml`.
+
+### Restarting the SMP
+
+`/bliss smp stop` resets everyone's energy and removes their gems, including offline players'. `/bliss smp start` runs the gem rituals again.
+
 ### Tuning abilities
 
 Everything under `abilities:` in `config.yml` is used: cooldowns, durations, damage, ranges, radii and potion levels, grouped by ability. A level of `0` turns that effect off.
