@@ -150,6 +150,8 @@ Some keys from the plugin belong to features that aren't ported and have no effe
 | `/bliss release`, `souls`, `charge`, `conduction`, `pockets` | gem owners |
 | `/bliss setwatts <player> <watts>`, `getwatts <player>` | operators |
 | `/bliss energystages [true\|false]` | operators |
+| `/bliss update` | operators |
+| `/bliss energydrops [naturaldrop\|naturalloss\|maxdrop] [true\|false]` | operators |
 | `/bliss smp start` | operators |
 | `/bliss give <player> <gem> [tier]` or `<item>` | operators |
 | `/bliss energy <player> set\|add\|remove <amount>` | operators |
@@ -169,3 +171,7 @@ Some keys from the plugin belong to features that aren't ported and have no effe
 ## Credits and license
 
 BlissGems is by [ItzJustNett](https://github.com/ItzJustNett/blissgems). The original is **All Rights Reserved**.
+
+## Auto-update
+
+Every push to the default branch builds a release tagged `build-<number>`. On start, the server downloads a newer one and installs it as it shuts down, so it loads on the following start. `/bliss update` checks at any time. Turn the start-up check off with `auto-update.enabled: false`. The jar keeps its old file name.

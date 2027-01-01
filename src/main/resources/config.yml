@@ -1040,3 +1040,8 @@ end-sky:
 # METRICS
 # ==========================================
 send-anonymous-metrics: true
+
+# Downloads newer releases from GitHub on server start; they load on the next restart.
+auto-update:
+  enabled: true
+  repo: notbrick/blissgems-fabric-serveronly-port

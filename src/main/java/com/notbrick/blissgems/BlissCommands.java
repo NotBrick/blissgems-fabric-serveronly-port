@@ -131,6 +131,31 @@ final class BlissCommands {
                             return 1;
                         })));
 
+        var drops = Commands.literal("energydrops").requires(BlissCommands::isAdmin)
+                .executes(context -> showEnergyDrops(context.getSource()));
+        for (String[] option : new String[][] {
+                {"naturaldrop", "energy.natural-death-drop"},
+                {"naturalloss", "energy.natural-death-loss"},
+                {"maxdrop", "energy-bottle.drop-enabled"}}) {
+            drops.then(Commands.literal(option[0])
+                    .then(Commands.argument("enabled", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                            .executes(context -> {
+                                Config.set(option[1],
+                                        com.mojang.brigadier.arguments.BoolArgumentType.getBool(context, "enabled"));
+                                return showEnergyDrops(context.getSource());
+                            })));
+        }
+        root.then(drops);
+
+        root.then(Commands.literal("update").requires(BlissCommands::isAdmin).executes(context -> {
+            var source = context.getSource();
+            source.sendSystemMessage(Component.literal("\u00a77Checking GitHub (running build "
+                    + Updater.currentBuild() + ")..."));
+            Updater.check(message -> source.getServer().execute(
+                    () -> source.sendSystemMessage(Component.literal("\u00a77" + message))));
+            return 1;
+        }));
+
         root.then(Commands.literal("info").executes(context -> {
             ServerPlayer player = context.getSource().getPlayerOrException();
             String gem = GemItems.activeGem(player);
@@ -398,6 +423,14 @@ final class BlissCommands {
             return 1;
         }
         Items.give(player, stack);
+        return 1;
+    }
+
+    private static int showEnergyDrops(net.minecraft.commands.CommandSourceStack source) {
+        source.sendSystemMessage(Component.literal("\u00a77naturaldrop: \u00a7f"
+                + Config.getBoolean("energy.natural-death-drop", false)
+                + "\u00a77, naturalloss: \u00a7f" + Config.getBoolean("energy.natural-death-loss", true)
+                + "\u00a77, maxdrop: \u00a7f" + Config.getBoolean("energy-bottle.drop-enabled", true)));
         return 1;
     }
 }

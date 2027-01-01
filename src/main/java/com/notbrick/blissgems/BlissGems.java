@@ -32,5 +32,10 @@ public final class BlissGems implements ModInitializer {
 
         ServerLifecycleEvents.SERVER_STARTED.register(PlayerData::load);
         ServerLifecycleEvents.SERVER_STARTED.register(Recipes::apply);
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            if (Config.getBoolean("auto-update.enabled", true) && Updater.currentBuild() > 0) {
+                Updater.check(message -> LOG.info(message));
+            }
+        });
     }
 }

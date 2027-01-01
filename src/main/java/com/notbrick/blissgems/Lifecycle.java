@@ -163,7 +163,9 @@ final class Lifecycle {
     }
 
     private static void drop(ServerPlayer at, ItemStack stack) {
-        at.level().addFreshEntity(new ItemEntity(at.level(), at.getX(), at.getY() + 0.5, at.getZ(), stack));
+        ItemEntity item = new ItemEntity(at.level(), at.getX(), at.getY() + 0.5, at.getZ(), stack);
+        item.setDefaultPickUpDelay(); // or a killer standing there takes it before anyone sees it
+        at.level().addFreshEntity(item);
     }
 
     static void startSmp(MinecraftServer server) {
