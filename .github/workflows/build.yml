@@ -1,5 +1,7 @@
 name: build
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -9,6 +11,17 @@ jobs:
         with: { distribution: temurin, java-version: 25 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 9.9.4 }
-      - run: gradle build --stacktrace
+      - name: Build
+        run: |
+          base=$(grep '^version=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          gradle build --stacktrace -Pversion="$base+build.${{ github.run_number }}"
       - uses: actions/upload-artifact@v4
         with: { name: blissgems-fabric, path: build/libs/*.jar }
+      - name: Release
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${{ github.run_number }}"
+          gh release create "$tag" build/libs/*.jar --target "$GITHUB_SHA" --title "$tag" --notes "Automatic build of $GITHUB_SHA" \
+            || gh release upload "$tag" build/libs/*.jar --clobber
