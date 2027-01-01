@@ -92,6 +92,8 @@ With `gems.prevent-drop` on, a gem cannot be dropped, thrown out of the inventor
 ## Energy and items
 
 - Players start with 5 energy, out of a maximum of 10. Dying costs 1 and killing a player gives 1.
+- A killer already at max energy leaves the energy on the floor as a bottle (`energy-bottle.drop-enabled`).
+- `energy.natural-death-drop: true` drops a bottle on deaths with no player killer. `energy.natural-death-loss: false` stops those deaths costing energy at all.
 - `/bliss withdraw` turns one energy into an Energy Bottle.
 - Right click an Energy Bottle, Gem Upgrader or Gem Trader to use it.
 - `/bliss smp start` hands out first gems. Later players get one when they join.

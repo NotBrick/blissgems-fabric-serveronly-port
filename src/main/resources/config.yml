@@ -34,6 +34,10 @@ energy:
   gain-on-kill: 1
   # Energy lost on death
   loss-on-death: 1
+  # false = dying without a player killer costs no energy
+  natural-death-loss: true
+  # true = the energy lost that way drops on the floor as energy bottles
+  natural-death-drop: false
   # Maximum energy level
   max-energy: 10
   # Starting energy for new players
@@ -728,7 +732,7 @@ trader:
 # ENERGY BOTTLE
 # ==========================================
 energy-bottle:
-  # Drop chance when Pristine +5 player kills another player
+  # Drop the energy on the floor as a bottle when the killer is already at max energy
   drop-enabled: true
   # Play effects on absorption
   play-effects: true

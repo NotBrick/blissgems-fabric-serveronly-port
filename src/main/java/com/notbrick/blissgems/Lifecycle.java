@@ -115,20 +115,31 @@ final class Lifecycle {
     }
 
     private static void afterDeath(ServerPlayer victim) {
-        boolean hadEnergy = PlayerData.energy(victim) > 0;
+        // A player who recently hit them counts as the killer, even if a fall or lava finished them off.
+        ServerPlayer killer = victim.getKillCredit() instanceof ServerPlayer other && other != victim ? other : null;
+        if (killer == null && !Config.getBoolean("energy.natural-death-loss", true)) {
+            return;
+        }
+        int before = PlayerData.energy(victim);
+        boolean hadEnergy = before > 0;
         PlayerData.addEnergy(victim, -Config.getInt("energy.loss-on-death", 1));
+        if (killer == null && Config.getBoolean("energy.natural-death-drop", false)) {
+            dropEnergy(victim, before - PlayerData.energy(victim));
+        }
         if (PlayerData.energy(victim) <= 0 && Config.getBoolean("energy.ban-on-zero-energy", false)
                 && !Gems.RITES.isReviving(victim)) {
             run(victim, "ban " + victim.getScoreboardName() + " You have been banned for reaching 0 energy!");
         }
-        if (!(victim.getKillCredit() instanceof ServerPlayer killer) || killer == victim) {
+        if (killer == null) {
             return;
         }
         if (hadEnergy) {
-            PlayerData.addEnergy(killer, Config.getInt("energy.gain-on-kill", 1));
-            if (PlayerData.energy(killer) >= Config.getInt("energy.max-energy", 10)
-                    && Config.getBoolean("energy-bottle.drop-enabled", true)) {
-                drop(victim, GemItems.create("energy_bottle", 0));
+            int gain = Config.getInt("energy.gain-on-kill", 1);
+            int had = PlayerData.energy(killer);
+            PlayerData.addEnergy(killer, gain);
+            // Only what the killer had no room for ends up on the floor.
+            if (Config.getBoolean("energy-bottle.drop-enabled", true)) {
+                dropEnergy(victim, gain - (PlayerData.energy(killer) - had));
             }
         }
         if (Config.getBoolean("pvp.drop-head-on-kill", true)) {
@@ -142,6 +153,13 @@ final class Lifecycle {
     private static void run(ServerPlayer about, String command) {
         MinecraftServer server = ((ServerLevel) about.level()).getServer();
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+    }
+
+    /** One energy bottle per point of energy, where the player died. */
+    private static void dropEnergy(ServerPlayer at, int amount) {
+        for (int i = 0; i < amount; i++) {
+            drop(at, GemItems.create("energy_bottle", 0));
+        }
     }
 
     private static void drop(ServerPlayer at, ItemStack stack) {
